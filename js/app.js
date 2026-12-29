@@ -66,10 +66,6 @@
   let userState = loadUserState();
 
   // -------------------- UI State --------------------
-  const isAppleDevice = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent || '') && (
-    /iPad|iPhone|iPod/.test(navigator.userAgent || '') || navigator.maxTouchPoints > 1
-  );
-
   const ui = {
     mobileTab: 'map',       // map | days | explore | guide
     desktopTab: 'days',     // days | explore | guide
@@ -165,18 +161,12 @@
     return `${walkMin} Min (${dStr}) ${refLabel}`;
   }
 
-  function appleMapsUrl(spot) {
-    return `https://maps.apple.com/?daddr=${spot.lat},${spot.lng}&dirflg=w&q=${encodeURIComponent(spot.name)}`;
-  }
-
   function googleMapsUrl(spot) {
     return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=walking`;
   }
 
   function primaryNav(spot) {
-    return isAppleDevice
-      ? { label: 'Apple Karten', url: appleMapsUrl(spot), altLabel: 'Google Maps', altUrl: googleMapsUrl(spot) }
-      : { label: 'Google Maps', url: googleMapsUrl(spot), altLabel: 'Apple Karten', altUrl: appleMapsUrl(spot) };
+    return { label: 'Google Maps', url: googleMapsUrl(spot) };
   }
 
   function isIosSafariNotInstalled() {
@@ -762,14 +752,14 @@
 
           <div class="cta-stack">
             <a class="btn-primary btn-full" href="${nav.url}" target="_blank" rel="noopener">
-              ${SVG_ICONS.nav} Route in ${nav.label} starten
+              ${SVG_ICONS.nav} Route in Google Maps starten
             </a>
-            <div class="btn-row-2">
-              <a class="btn-secondary" href="${nav.altUrl}" target="_blank" rel="noopener">${nav.altLabel}</a>
-              ${spot.website
-                ? `<a class="btn-secondary" href="${spot.website}" target="_blank" rel="noopener">Website ↗</a>`
-                : `<button class="btn-secondary" id="btn-detail-copy-addr">Adresse kopieren</button>`}
-            </div>
+            ${spot.website
+              ? `<div class="btn-row-2">
+                  <button class="btn-secondary" id="btn-detail-copy-addr">Adresse kopieren</button>
+                  <a class="btn-secondary" href="${spot.website}" target="_blank" rel="noopener">Website ↗</a>
+                </div>`
+              : `<button class="btn-secondary btn-full" id="btn-detail-copy-addr">Adresse kopieren</button>`}
           </div>
 
           <div class="note-box">

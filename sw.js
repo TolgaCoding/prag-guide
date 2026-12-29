@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'prag-guide-shell-v3';
-const TILE_CACHE = 'prag-guide-tiles-v3';
+const SHELL_CACHE = 'prag-guide-shell-v4';
+const TILE_CACHE = 'prag-guide-tiles-v4';
 
 const SHELL_ASSETS = [
   './',
