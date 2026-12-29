@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Prag Guide — 3 Nächte ab Hilton Atrium</title>
-  <meta name="description" content="Interaktive Prag-Karten-App für 3 Nächte ab Hilton Prague Atrium mit 3-Tage-Routen, Geheimtipps, Kaffeehäusern, Restaurants, Live-GPS und Offline-Modus." />
-  <meta name="theme-color" content="#B84A2F" />
+  <meta name="description" content="Interaktive Prag-Karten-App für 3 Nächte ab Hilton Prague Atrium mit echten Fußweg-Routen, Geheimtipps, Kaffeehäusern, Restaurants, Live-GPS und Offline-Modus." />
+  <meta name="theme-color" content="#FAF7F2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Prag Guide" />
@@ -22,102 +22,125 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ==================== SIDEBAR (Desktop) / BOTTOM SHEET (Mobile) ==================== -->
-    <aside id="side-panel" class="panel sheet-half" aria-label="Prag Guide Navigation">
-      <div id="sheet-handle" class="sheet-handle-bar" role="button" tabindex="0" aria-label="Ansicht vergrößern oder verkleinern">
-        <div class="sheet-grabber"></div>
-      </div>
-
+  <div id="app-shell" class="app-shell mobile-tab-map">
+    <!-- ==================== LEFT SIDEBAR (Desktop) / FULL-SCREEN TABS (Mobile: 3 Tage, Orte, Guide) ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Prag Guide Bereiche">
       <header class="panel-header">
         <div class="brand-row">
           <div class="brand-left">
-            <img src="./assets/icons/icon-192.png" alt="Prag Guide Icon" class="brand-icon" />
-            <div style="min-width:0;">
+            <img src="./assets/icons/icon-192.png" alt="Prag Guide" class="brand-icon" />
+            <div class="brand-copy">
               <h1 class="brand-title">Prag Guide</h1>
-              <p class="brand-sub">3 Nächte · Start: Hilton Prague Atrium</p>
+              <p class="brand-sub">3 Nächte · Hilton Prague Atrium</p>
             </div>
           </div>
 
           <div class="header-actions">
             <button id="btn-add-spot" class="icon-btn" title="Eigenen Spot auf der Karte setzen" aria-label="Eigenen Spot hinzufügen">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <button id="btn-share-sync" class="icon-btn" title="Stand teilen / synchronisieren" aria-label="Stand teilen">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <button id="btn-share-sync" class="icon-btn" title="Stand teilen / synchronisieren" aria-label="Stand mit Jessica teilen">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
             </button>
           </div>
         </div>
 
         <nav class="desktop-tabs" aria-label="Hauptbereiche">
-          <button id="dtab-explore" class="tab-btn active" data-tab="explore">Orte</button>
-          <button id="dtab-days" class="tab-btn" data-tab="days">3 Tage</button>
-          <button id="dtab-plan" class="tab-btn" data-tab="plan">Plan <span id="dtab-fav-count" class="tab-badge">0</span></button>
-          <button id="dtab-tips" class="tab-btn" data-tab="tips">Infos</button>
+          <button class="dtab-btn active" data-dtab="days">3 Tage</button>
+          <button class="dtab-btn" data-dtab="explore">Orte</button>
+          <button class="dtab-btn" data-dtab="guide">Guide <span id="dtab-fav-count" class="tab-pill-count">0</span></button>
         </nav>
       </header>
 
       <main id="panel-body" class="panel-body">
-        <!-- Dynamic content rendered by js/app.js -->
+        <!-- Rendered dynamically by js/app.js -->
       </main>
     </aside>
 
-    <!-- ==================== INTERACTIVE MAP STAGE ==================== -->
-    <section class="map-stage" aria-label="Interaktive Prag-Karte">
+    <!-- ==================== INTERACTIVE MAP STAGE (Full-screen on Mobile 'Karte' tab, Right Split on Desktop) ==================== -->
+    <section id="map-stage" class="map-stage" aria-label="Interaktive Prag-Karte">
       <div id="map"></div>
 
-      <!-- Floating Day Filter Pills on Map -->
-      <div class="map-top-bar">
-        <div id="map-day-pills" class="map-day-pills" role="tablist" aria-label="Tagesroute wählen">
-          <button class="map-pill active" data-day="all">Alle</button>
-          <button class="map-pill" data-day="1">Tag 1 · Altstadt</button>
-          <button class="map-pill" data-day="2">Tag 2 · Burg &amp; Petřín</button>
-          <button class="map-pill" data-day="3">Tag 3 · Letná &amp; Vyšehrad</button>
-          <button class="map-pill" data-day="4">Bonus</button>
+      <!-- Top Floating Map Controls: Day Switcher + Filter Trigger -->
+      <div class="map-top-chrome">
+        <div id="map-day-pills" class="glass-bar day-switcher" role="tablist" aria-label="Tagesroute wählen">
+          <button class="day-pill active" data-day="all">Alle</button>
+          <button class="day-pill" data-day="1">Tag 1</button>
+          <button class="day-pill" data-day="2">Tag 2</button>
+          <button class="day-pill" data-day="3">Tag 3</button>
+          <button class="day-pill" data-day="4">Bonus</button>
         </div>
-      </div>
 
-      <!-- Floating Map Utility Controls -->
-      <div class="map-controls">
-        <button id="btn-gps" class="map-fab" title="Meinen GPS-Standort anzeigen" aria-label="GPS Standort">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" stroke-opacity="0.35"/></svg>
-        </button>
-        <button id="btn-hilton" class="map-fab hilton-fab" title="Zum Hilton Prague Atrium zentrieren" aria-label="Zum Hotel zentrieren">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
-        </button>
-        <button id="btn-fit-all" class="map-fab" title="Alle sichtbaren Pins im Blick" aria-label="Ansicht anpassen">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-        </button>
-        <button id="btn-map-style" class="map-fab" title="Kartenstil wechseln" aria-label="Kartenstil wechseln">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <button id="btn-map-filter" class="glass-icon-btn" title="Karte filtern" aria-label="Kartenfilter öffnen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <span id="filter-active-dot" class="active-dot" hidden></span>
         </button>
       </div>
 
-      <!-- Pin Placement Helper Banner -->
+      <!-- Right Floating Map Utilities (Calm 3-button stack) -->
+      <div class="map-right-fabs">
+        <button id="btn-gps" class="glass-fab" title="Mein GPS-Standort" aria-label="GPS-Standort anzeigen">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+        <button id="btn-hilton" class="glass-fab is-hotel-fab" title="Zum Hilton Prague Atrium" aria-label="Zum Hotel zentrieren">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+        </button>
+        <button id="btn-map-style" class="glass-fab" title="Kartenstil wechseln (Stadtplan / Esri / Satellit)" aria-label="Kartenstil wechseln">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Floating Map Deck: Compact Day Pill OR Swipeable Spot Preview Card -->
+      <div id="map-bottom-deck" class="map-bottom-deck"></div>
+
+      <!-- Add-Pin Mode Banner -->
       <div id="pin-mode-banner" class="pin-mode-banner">
-        <span>Tippe auf die Karte, um euren eigenen Spot zu setzen</span>
+        <span>Tippe auf die Karte, um euren Spot zu setzen</span>
         <button id="btn-cancel-pin-mode" class="pin-mode-cancel">Abbrechen</button>
       </div>
     </section>
 
+    <!-- ==================== MOBILE FULL-HEIGHT DETAIL SHEET ==================== -->
+    <div id="detail-sheet-backdrop" class="sheet-backdrop" aria-hidden="true">
+      <div id="detail-sheet" class="detail-sheet" role="dialog" aria-modal="true" aria-label="Ortsdetails">
+        <div class="detail-sheet-topbar">
+          <div class="sheet-drag-bar"></div>
+        </div>
+        <div id="detail-sheet-content" class="detail-sheet-content"></div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPACT MAP FILTER POPOVER SHEET ==================== -->
+    <div id="filter-sheet-backdrop" class="sheet-backdrop" aria-hidden="true">
+      <div class="compact-sheet" role="dialog" aria-modal="true" aria-label="Kartenfilter">
+        <div class="compact-sheet-head">
+          <h3>Karte filtern</h3>
+          <button id="btn-close-filter" class="close-circle-btn" aria-label="Schließen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="filter-sheet-body"></div>
+      </div>
+    </div>
+
     <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
     <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-      <button id="mnav-explore" class="mnav-btn active" data-tab="explore">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Orte</span>
+      <button class="mnav-btn active" data-mtab="map">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>Karte</span>
       </button>
-      <button id="mnav-days" class="mnav-btn" data-tab="days">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <button class="mnav-btn" data-mtab="days">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
         <span>3 Tage</span>
       </button>
-      <button id="mnav-plan" class="mnav-btn" data-tab="plan">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        <span>Unser Plan</span>
-        <span id="mnav-fav-count" class="mnav-badge" style="display:none;">0</span>
+      <button class="mnav-btn" data-mtab="explore">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Orte</span>
       </button>
-      <button id="mnav-tips" class="mnav-btn" data-tab="tips">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span>Infos</span>
+      <button class="mnav-btn" data-mtab="guide">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Guide</span>
+        <span id="mnav-fav-count" class="mnav-badge" hidden>0</span>
       </button>
     </nav>
   </div>
@@ -125,40 +148,46 @@
   <!-- ==================== MODAL: EIGENEN SPOT HINZUFÜGEN ==================== -->
   <div id="modal-add-spot" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
     <div class="modal-card">
-      <h3 id="modal-add-title">Eigenen Spot speichern</h3>
-      <p id="modal-add-coords">Position auf der Karte gewählt.</p>
+      <div class="compact-sheet-head" style="margin-bottom:6px;">
+        <h3 id="modal-add-title">Eigenen Spot speichern</h3>
+        <button type="button" id="btn-close-add-modal" class="close-circle-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="modal-add-coords" class="modal-sub">Position auf der Karte gewählt.</p>
       <form id="form-add-spot">
         <div class="form-group">
           <label for="input-spot-name">Name des Ortes *</label>
           <input id="input-spot-name" class="form-control" type="text" required placeholder="z. B. Süßes Café am Fluss" maxlength="60" />
         </div>
-        <div class="form-group">
-          <label for="input-spot-category">Kategorie</label>
-          <select id="input-spot-category" class="form-control">
-            <option value="gem">Geheimtipp / Eigener Fund</option>
-            <option value="cafe">Café &amp; Kaffeehaus</option>
-            <option value="food">Essen &amp; Dinner</option>
-            <option value="view">Aussicht &amp; Foto</option>
-            <option value="classic">Klassiker &amp; Kultur</option>
-            <option value="evening">Abends, Jazz &amp; Bar</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="input-spot-day">Zuordnung</label>
-          <select id="input-spot-day" class="form-control">
-            <option value="4">Bonus / Flexibel</option>
-            <option value="1">Tag 1 · Altstadt</option>
-            <option value="2">Tag 2 · Burg &amp; Petřín</option>
-            <option value="3">Tag 3 · Letná &amp; Vyšehrad</option>
-          </select>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-spot-category">Kategorie</label>
+            <select id="input-spot-category" class="form-control">
+              <option value="gem">Geheimtipp</option>
+              <option value="cafe">Café</option>
+              <option value="food">Essen</option>
+              <option value="view">Aussicht</option>
+              <option value="classic">Klassiker</option>
+              <option value="evening">Abends &amp; Bar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-spot-day">Tag</label>
+            <select id="input-spot-day" class="form-control">
+              <option value="4">Bonus</option>
+              <option value="1">Tag 1</option>
+              <option value="2">Tag 2</option>
+              <option value="3">Tag 3</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label for="input-spot-note">Notiz (optional)</label>
           <textarea id="input-spot-note" class="form-control" rows="2" placeholder="z. B. Tipp von Freunden, Reservierung 19:30 …"></textarea>
         </div>
         <div class="modal-actions">
-          <button type="button" id="btn-close-add-modal" class="btn-secondary">Abbrechen</button>
-          <button type="submit" class="btn-primary">Spot sichern</button>
+          <button type="submit" class="btn-primary btn-full">Spot sichern</button>
         </div>
       </form>
     </div>
@@ -167,12 +196,14 @@
   <!-- ==================== MODAL: SYNC / TEILEN ==================== -->
   <div id="modal-sync" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
     <div class="modal-card">
-      <h3 id="modal-sync-title">Plan zwischen zwei Handys teilen</h3>
-      <p id="modal-sync-desc">Teile eure Favoriten, abgehakten Orte, Notizen und eigenen Spots per WhatsApp oder iMessage. Beim Öffnen werden beide Stände intelligent zusammengeführt.</p>
-      <div id="modal-sync-body"></div>
-      <div class="modal-actions">
-        <button type="button" id="btn-close-sync-modal" class="btn-secondary">Schließen</button>
+      <div class="compact-sheet-head" style="margin-bottom:6px;">
+        <h3 id="modal-sync-title">Plan teilen &amp; synchronisieren</h3>
+        <button type="button" id="btn-close-sync-modal" class="close-circle-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
+      <p id="modal-sync-desc" class="modal-sub"></p>
+      <div id="modal-sync-body"></div>
     </div>
   </div>
 
@@ -180,6 +211,7 @@
 
   <script src="./vendor/leaflet.js"></script>
   <script src="./data/prague-data.js"></script>
+  <script src="./data/prague-routes.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

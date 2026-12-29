@@ -145,7 +145,7 @@ window.PRAGUE_DATA = {
       tagline: 'Das Meisterwerk des Prager Jugendstils direkt neben dem gotischen Pulverturm.',
       description: 'Der ehemalige Krönungsweg beginnt genau hier am gotischen Pulverturm (1475). Direkt daneben glänzt das Gemeindehaus (Obecní dům) mit Alfons-Mucha-Malereien, Buntglas und dem legendären Smetana-Konzertsaal.',
       insiderTip: 'Auch ohne Konzertticket lohnt ein Blick ins prachtvolle Foyer oder die Jugendstil-Kavárna. Abends finden im Smetana-Saal oft Klassik-Konzerte statt.',
-      transitFromHotel: '11 Min zu Fuß ab Hilton',
+      transitFromHotel: '~15 Min zu Fuß ab Hilton (über Na Poříčí)',
       website: 'https://www.obecnidum.cz/en/'
     },
     {

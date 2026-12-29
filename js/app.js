@@ -2,7 +2,32 @@
   'use strict';
 
   const DATA = window.PRAGUE_DATA;
+  const ROUTES = window.PRAGUE_ROUTES || {};
   const STORAGE_KEY = 'prag_guide_state_v1';
+
+  // -------------------- Crisp Uniform SVG Icon System --------------------
+  const SVG_ICONS = {
+    hotel: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
+    classic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6"/></svg>',
+    view: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    gem: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    cafe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+    food: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>',
+    evening: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    heartFill: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    nav: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+    pin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    walk: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M10 22l2-7 3 3v4M9 11l3-2 4 3M7 18l3-5"/></svg>',
+    tram: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M12 3v8M8 21l2-3M16 21l-2-3"/></svg>',
+    card: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    spark: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>',
+    chevLeft: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    chevRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  };
 
   // -------------------- Persistent User State --------------------
   const defaultUserState = {
@@ -17,13 +42,13 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultUserState);
-      const parsed = JSON.parse(raw);
+      const p = JSON.parse(raw);
       return {
-        favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-        visited: Array.isArray(parsed.visited) ? parsed.visited : [],
-        notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
-        customSpots: Array.isArray(parsed.customSpots) ? parsed.customSpots : [],
-        iosBannerDismissed: Boolean(parsed.iosBannerDismissed)
+        favorites: Array.isArray(p.favorites) ? p.favorites : [],
+        visited: Array.isArray(p.visited) ? p.visited : [],
+        notes: p.notes && typeof p.notes === 'object' ? p.notes : {},
+        customSpots: Array.isArray(p.customSpots) ? p.customSpots : [],
+        iosBannerDismissed: Boolean(p.iosBannerDismissed)
       };
     } catch {
       return structuredClone(defaultUserState);
@@ -34,54 +59,63 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
     } catch {
-      // Ignore storage quota errors in private mode
+      // ignore
     }
   }
 
   let userState = loadUserState();
 
   // -------------------- UI State --------------------
+  const isAppleDevice = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent || '') && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') || navigator.maxTouchPoints > 1
+  );
+
   const ui = {
-    activeTab: 'explore', // explore | days | plan | tips
-    dayFilter: 'all', // all | 1 | 2 | 3 | 4
+    mobileTab: 'map',       // map | days | explore | guide
+    desktopTab: 'days',     // days | explore | guide
+    activeItineraryDay: 1,  // 1 | 2 | 3 (inside '3 Tage' segmented view)
+    dayFilter: 'all',       // all | 1 | 2 | 3 | 4 (on map & explore)
     categoryFilter: 'all',
-    quickFilter: 'none', // none | indoor | walk | open | fav
+    quickFilter: 'none',    // none | indoor | walk | fav | open | nearby
     searchQuery: '',
-    selectedSpotId: null,
-    userLocation: null, // { lat, lng, accuracy }
+    selectedSpotId: null,   // active spot highlighted on map (shows floating card on mobile map)
+    detailSpotId: null,     // spot currently opened in full Detail view/sheet
+    userLocation: null,
     gpsWatchId: null,
     pinMode: false,
     pendingPinLatLng: null,
-    mapStyleIndex: 0,
-    sheetState: 'half' // peek | half | full
+    mapStyleIndex: 0
   };
 
-  // -------------------- Map Tile Layers --------------------
   const TILE_STYLES = [
     {
       name: 'Stadtplan (Warm)',
       url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      attribution: '&copy; OpenStreetMap-Mitwirkende',
+      attribution: '&copy; OpenStreetMap',
       maxZoom: 19,
       warmFilter: true
     },
     {
-      name: 'Stadtplan (Esri Klar)',
+      name: 'Stadtplan (Klar)',
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      attribution: '&copy; Esri, OpenStreetMap',
+      attribution: '&copy; Esri, OSM',
       maxZoom: 19,
       warmFilter: false
     },
     {
-      name: 'Satellit (Luftbild)',
+      name: 'Satellit',
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attribution: '&copy; Esri, Maxar, Earthstar Geographics',
+      attribution: '&copy; Esri, Maxar',
       maxZoom: 19,
       warmFilter: false
     }
   ];
 
   // -------------------- Helpers --------------------
+  function isMobile() {
+    return window.innerWidth < 900;
+  }
+
   function getAllSpots() {
     return [...DATA.spots, ...userState.customSpots];
   }
@@ -109,54 +143,40 @@
 
   function haversineMeters(lat1, lon1, lat2, lon2) {
     const R = 6371000;
-    const toRad = (d) => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    const r = (d) => (d * Math.PI) / 180;
+    const dLat = r(lat2 - lat1);
+    const dLon = r(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLon / 2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function formatDistanceInfo(spot) {
+  function distanceFromRef(spot) {
     const ref = ui.userLocation || DATA.hotel;
+    return haversineMeters(ref.lat, ref.lng, spot.lat, spot.lng);
+  }
+
+  function formatWalkShort(spot) {
     const refLabel = ui.userLocation ? 'von dir' : 'ab Hilton';
-    const meters = haversineMeters(ref.lat, ref.lng, spot.lat, spot.lng);
+    const meters = distanceFromRef(spot);
     if (meters < 45) return ui.userLocation ? 'Direkt hier' : 'Startpunkt';
-    // Realistic urban walking distance factor ~1.25x straight-line, ~75 m/min
-    const walkMeters = Math.round((meters * 1.22) / 10) * 10;
-    const walkMins = Math.max(1, Math.round(walkMeters / 75));
-    const distStr = walkMeters >= 1000 ? `${(walkMeters / 1000).toFixed(1).replace('.', ',')} km` : `${walkMeters} m`;
-    return `~${walkMins} Min (${distStr}) ${refLabel}`;
+    const walkM = Math.round((meters * 1.22) / 10) * 10;
+    const walkMin = Math.max(1, Math.round(walkM / 75));
+    const dStr = walkM >= 1000 ? `${(walkM / 1000).toFixed(1).replace('.', ',')} km` : `${walkM} m`;
+    return `${walkMin} Min (${dStr}) ${refLabel}`;
   }
 
   function appleMapsUrl(spot) {
-    const q = encodeURIComponent(spot.name);
-    return `https://maps.apple.com/?daddr=${spot.lat},${spot.lng}&dirflg=w&q=${q}`;
+    return `https://maps.apple.com/?daddr=${spot.lat},${spot.lng}&dirflg=w&q=${encodeURIComponent(spot.name)}`;
   }
 
   function googleMapsUrl(spot) {
     return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=walking`;
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-  }
-
-  function isMobile() {
-    return window.innerWidth < 860;
-  }
-
-  function setSheetState(state) {
-    ui.sheetState = state;
-    const panel = document.getElementById('side-panel');
-    panel.classList.remove('sheet-peek', 'sheet-half', 'sheet-full');
-    panel.classList.add(`sheet-${state}`);
+  function primaryNav(spot) {
+    return isAppleDevice
+      ? { label: 'Apple Karten', url: appleMapsUrl(spot), altLabel: 'Google Maps', altUrl: googleMapsUrl(spot) }
+      : { label: 'Google Maps', url: googleMapsUrl(spot), altLabel: 'Apple Karten', altUrl: appleMapsUrl(spot) };
   }
 
   function isIosSafariNotInstalled() {
@@ -166,17 +186,19 @@
     return isIos && !isStandalone && !userState.iosBannerDismissed;
   }
 
-  // -------------------- Sync Encoding (Zero-Backend Two-Phone Sync) --------------------
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  // -------------------- Sync Encoding --------------------
   function encodeSyncPayload() {
-    const payload = {
-      v: 1,
-      f: userState.favorites,
-      d: userState.visited,
-      n: userState.notes,
-      c: userState.customSpots
-    };
-    const json = JSON.stringify(payload);
-    const bytes = new TextEncoder().encode(json);
+    const payload = { v: 1, f: userState.favorites, d: userState.visited, n: userState.notes, c: userState.customSpots };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let bin = '';
     bytes.forEach((b) => (bin += String.fromCharCode(b)));
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -188,14 +210,13 @@
       while (b64.length % 4) b64 += '=';
       const bin = atob(b64);
       const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
-      const json = new TextDecoder().decode(bytes);
-      const parsed = JSON.parse(json);
-      if (!parsed || parsed.v !== 1) return null;
+      const p = JSON.parse(new TextDecoder().decode(bytes));
+      if (!p || p.v !== 1) return null;
       return {
-        favorites: Array.isArray(parsed.f) ? parsed.f : [],
-        visited: Array.isArray(parsed.d) ? parsed.d : [],
-        notes: parsed.n && typeof parsed.n === 'object' ? parsed.n : {},
-        customSpots: Array.isArray(parsed.c) ? parsed.c : []
+        favorites: Array.isArray(p.f) ? p.f : [],
+        visited: Array.isArray(p.d) ? p.d : [],
+        notes: p.n && typeof p.n === 'object' ? p.n : {},
+        customSpots: Array.isArray(p.c) ? p.c : []
       };
     } catch {
       return null;
@@ -203,35 +224,25 @@
   }
 
   function mergeIncomingState(incoming) {
-    const favSet = new Set([...userState.favorites, ...incoming.favorites]);
-    const visSet = new Set([...userState.visited, ...incoming.visited]);
-    const mergedNotes = { ...userState.notes };
+    userState.favorites = [...new Set([...userState.favorites, ...incoming.favorites])];
+    userState.visited = [...new Set([...userState.visited, ...incoming.visited])];
     Object.entries(incoming.notes).forEach(([k, v]) => {
       if (!v || !String(v).trim()) return;
-      if (!mergedNotes[k]) {
-        mergedNotes[k] = v;
-      } else if (!mergedNotes[k].includes(v)) {
-        mergedNotes[k] = `${mergedNotes[k]}\n— ${v}`;
+      if (!userState.notes[k]) userState.notes[k] = v;
+      else if (!userState.notes[k].includes(v)) userState.notes[k] = `${userState.notes[k]}\n— ${v}`;
+    });
+    const ids = new Set(userState.customSpots.map((s) => s.id));
+    incoming.customSpots.forEach((s) => {
+      if (s && s.id && !ids.has(s.id) && typeof s.lat === 'number' && typeof s.lng === 'number') {
+        userState.customSpots.push(s);
       }
     });
-    const existingCustomIds = new Set(userState.customSpots.map((s) => s.id));
-    const mergedCustom = [...userState.customSpots];
-    incoming.customSpots.forEach((spot) => {
-      if (spot && spot.id && !existingCustomIds.has(spot.id) && typeof spot.lat === 'number' && typeof spot.lng === 'number') {
-        mergedCustom.push(spot);
-      }
-    });
-
-    userState.favorites = [...favSet];
-    userState.visited = [...visSet];
-    userState.notes = mergedNotes;
-    userState.customSpots = mergedCustom;
     saveUserState();
   }
 
   // -------------------- Leaflet Map Setup --------------------
   const map = L.map('map', {
-    center: [50.0875, 14.4195],
+    center: [50.0872, 14.4192],
     zoom: 14,
     zoomControl: false,
     tapTolerance: 18
@@ -254,19 +265,19 @@
   }
   setTileStyle(0);
 
-  const markersLayer = L.layerGroup().addTo(map);
   const routeLayer = L.layerGroup().addTo(map);
+  const markersLayer = L.layerGroup().addTo(map);
   let gpsMarker = null;
-  let gpsAccuracyCircle = null;
-  const markerMap = new Map();
+  let gpsCircle = null;
 
-  // -------------------- Filtering Logic --------------------
-  function getFilteredSpots() {
+  // -------------------- Spot Filtering & Ordering --------------------
+  function getFilteredSpots(opts = {}) {
     const q = ui.searchQuery.trim().toLowerCase();
-    return getAllSpots().filter((spot) => {
-      // Keep Hilton visible when viewing All or Hotel filter
-      if (ui.dayFilter !== 'all') {
-        const d = Number(ui.dayFilter);
+    const useDay = opts.ignoreDay ? 'all' : ui.dayFilter;
+
+    let list = getAllSpots().filter((spot) => {
+      if (useDay !== 'all') {
+        const d = Number(useDay);
         if (spot.day !== d && spot.id !== 'hilton-atrium') return false;
       }
       if (ui.categoryFilter !== 'all' && spot.category !== ui.categoryFilter) {
@@ -283,148 +294,356 @@
       }
       return true;
     });
+
+    if (ui.quickFilter === 'nearby') {
+      list = [...list].sort((a, b) => distanceFromRef(a) - distanceFromRef(b));
+    } else if (['1', '2', '3'].includes(String(useDay))) {
+      list = [...list].sort((a, b) => {
+        if (a.id === 'hilton-atrium') return -1;
+        if (b.id === 'hilton-atrium') return 1;
+        return (a.dayOrder || 99) - (b.dayOrder || 99);
+      });
+    }
+    return list;
   }
 
-  // -------------------- Map Marker & Route Rendering --------------------
+  function hasActiveSubFilter() {
+    return ui.categoryFilter !== 'all' || ui.quickFilter !== 'none' || Boolean(ui.searchQuery.trim());
+  }
+
+  function updateFilterDot() {
+    const dot = document.getElementById('filter-active-dot');
+    if (dot) dot.hidden = !hasActiveSubFilter();
+  }
+
+  // -------------------- Map Rendering (Real Street Routes + Vector Pins) --------------------
   function createPinIcon(spot, showNumber) {
     const cat = DATA.categories[spot.category] || DATA.categories.gem;
-    const selected = ui.selectedSpotId === spot.id;
-    const visited = isVisited(spot.id);
+    const isSel = ui.selectedSpotId === spot.id;
+    const vis = isVisited(spot.id);
     const fav = isFav(spot.id);
     const isHotel = spot.category === 'hotel';
 
-    const label = isHotel
-      ? '★'
-      : visited
-        ? '✓'
+    const bg = vis && !isHotel ? '#26704c' : cat.color;
+    const inner = isHotel
+      ? SVG_ICONS.hotel
+      : vis
+        ? SVG_ICONS.check
         : showNumber && spot.dayOrder > 0
           ? String(spot.dayOrder)
-          : cat.icon;
-
-    const bgColor = visited && !isHotel ? '#2f7d57' : cat.color;
+          : (SVG_ICONS[spot.category] || SVG_ICONS.gem);
 
     const html = `
-      <div class="pin-wrap ${isHotel ? 'is-hotel' : ''} ${selected ? 'is-selected' : ''} ${visited ? 'is-visited' : ''}">
-        <div class="pin-dot" style="background:${bgColor};">
-          <span class="pin-inner">${label}</span>
-        </div>
-        ${fav && !isHotel ? '<span class="pin-fav-heart">♥</span>' : ''}
+      <div class="pin-wrap ${isHotel ? 'is-hotel' : ''} ${isSel ? 'is-selected' : ''} ${vis ? 'is-visited' : ''}">
+        ${isSel ? `<div class="pin-halo" style="background:${bg};"></div>` : ''}
+        <div class="pin-circle" style="background:${bg};">${inner}</div>
+        ${fav && !isHotel ? '<span class="pin-fav-dot">♥</span>' : ''}
+        ${isSel ? `<div class="pin-selected-label">${escapeHtml(spot.name)}</div>` : ''}
       </div>
     `;
 
     return L.divIcon({
       className: 'prag-marker',
       html,
-      iconSize: isHotel ? [38, 38] : [32, 32],
-      iconAnchor: isHotel ? [19, 19] : [16, 32]
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
     });
   }
 
   function renderMap() {
-    markersLayer.clearLayers();
     routeLayer.clearLayers();
-    markerMap.clear();
+    markersLayer.clearLayers();
 
     const spots = getFilteredSpots();
-    const showDayNumber = ['1', '2', '3'].includes(String(ui.dayFilter));
+    const showDayRoute = ['1', '2', '3'].includes(String(ui.dayFilter));
 
-    // Draw day route polyline when a specific day (1, 2, or 3) is active
-    if (showDayNumber) {
-      const dayNum = Number(ui.dayFilter);
-      const dayMeta = DATA.days.find((d) => d.day === dayNum);
-      const ordered = getAllSpots()
-        .filter((s) => s.day === dayNum)
-        .sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99));
+    // Real street-following pedestrian route polyline
+    if (showDayRoute) {
+      const dayKey = String(ui.dayFilter);
+      const dayMeta = DATA.days.find((d) => d.day === Number(dayKey));
+      const routeObj = ROUTES[dayKey];
+      const coords = routeObj && routeObj.coordinates
+        ? routeObj.coordinates
+        : getAllSpots()
+            .filter((s) => s.day === Number(dayKey))
+            .sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99))
+            .map((s) => [s.lat, s.lng]);
 
-      if (ordered.length > 0) {
-        const coords = [
-          [DATA.hotel.lat, DATA.hotel.lng],
-          ...ordered.map((s) => [s.lat, s.lng])
-        ];
-        // Soft casing line + crisp dashed foreground line
+      if (coords.length > 1) {
         L.polyline(coords, {
           color: '#ffffff',
-          weight: 7,
-          opacity: 0.85,
-          lineJoin: 'round'
+          weight: 7.5,
+          opacity: 0.9,
+          lineJoin: 'round',
+          lineCap: 'round'
         }).addTo(routeLayer);
 
         L.polyline(coords, {
           color: dayMeta ? dayMeta.color : '#b84a2f',
-          weight: 3.5,
-          opacity: 0.9,
-          dashArray: '8 7',
-          lineJoin: 'round'
+          weight: 4,
+          opacity: 0.92,
+          lineJoin: 'round',
+          lineCap: 'round'
         }).addTo(routeLayer);
       }
     }
 
     spots.forEach((spot) => {
+      const isSel = ui.selectedSpotId === spot.id;
       const marker = L.marker([spot.lat, spot.lng], {
-        icon: createPinIcon(spot, showDayNumber),
-        zIndexOffset: ui.selectedSpotId === spot.id ? 1000 : spot.category === 'hotel' ? 500 : 0
+        icon: createPinIcon(spot, showDayRoute),
+        zIndexOffset: isSel ? 1200 : spot.category === 'hotel' ? 600 : 100
       });
 
-      marker.bindTooltip(escapeHtml(spot.name), {
-        direction: 'top',
-        offset: [0, -28],
-        className: 'prag-tooltip'
-      });
+      if (!isSel) {
+        marker.bindTooltip(escapeHtml(spot.name), {
+          direction: 'top',
+          offset: [0, -18],
+          className: 'prag-tooltip'
+        });
+      }
 
       marker.on('click', () => {
         if (ui.pinMode) return;
-        selectSpot(spot.id, { panMap: true, openSheet: true });
+        selectSpotOnMap(spot.id, { pan: true, openDesktopDetail: !isMobile() });
       });
 
       marker.addTo(markersLayer);
-      markerMap.set(spot.id, marker);
     });
+
+    renderMapBottomDeck();
+    updateFilterDot();
   }
 
-  function fitVisibleSpots(paddingBottomExtra = 0) {
+  function fitVisibleSpots() {
     const spots = getFilteredSpots();
     if (!spots.length) return;
     const bounds = L.latLngBounds(spots.map((s) => [s.lat, s.lng]));
     map.fitBounds(bounds, {
-      paddingTopLeft: [36, 78],
-      paddingBottomRight: [56, isMobile() ? 180 + paddingBottomExtra : 40],
+      paddingTopLeft: [32, 74],
+      paddingBottomRight: [54, ui.selectedSpotId ? 190 : 96],
       maxZoom: 15
     });
   }
 
-  // -------------------- Selection & User Actions --------------------
-  function selectSpot(id, opts = {}) {
-    ui.selectedSpotId = id;
-    const spot = getSpotById(id);
-    if (!spot) return;
-
-    if (opts.openSheet && isMobile()) {
-      setSheetState('half');
+  function panToSpotCleanly(spot) {
+    const targetZoom = Math.max(map.getZoom(), 15);
+    if (isMobile() && ui.selectedSpotId) {
+      // Slightly shift center south so pin sits in the clean upper-middle area above the preview card
+      const pt = map.project([spot.lat, spot.lng], targetZoom);
+      const shifted = map.unproject([pt.x, pt.y + 72], targetZoom);
+      map.flyTo(shifted, targetZoom, { duration: 0.45 });
+    } else {
+      map.flyTo([spot.lat, spot.lng], targetZoom, { duration: 0.45 });
     }
-    if (opts.panMap) {
-      const targetZoom = Math.max(map.getZoom(), 15);
-      if (isMobile() && ui.sheetState === 'half') {
-        // Shift map center downward so the selected pin sits clearly above the half-open bottom sheet
-        const projected = map.project([spot.lat, spot.lng], targetZoom);
-        const offsetCenter = map.unproject([projected.x, projected.y + 150], targetZoom);
-        map.flyTo(offsetCenter, targetZoom, { duration: 0.55 });
-      } else {
-        map.flyTo([spot.lat, spot.lng], targetZoom, { duration: 0.55 });
-      }
-    }
-
-    renderMap();
-    renderPanel();
-    const pb = document.getElementById('panel-body');
-    if (pb) pb.scrollTop = 0;
   }
 
-  function closeDetail() {
-    ui.selectedSpotId = null;
+  // -------------------- Bottom Floating Map Deck (Preview Card / Day Launch) --------------------
+  function renderMapBottomDeck() {
+    const deck = document.getElementById('map-bottom-deck');
+    if (!deck) return;
+
+    const visibleSpots = getFilteredSpots().filter((s) => s.id !== 'hilton-atrium' || ui.selectedSpotId === 'hilton-atrium');
+
+    // Case 1: Active spot selected on map -> sleek swipeable preview card (especially awesome on mobile!)
+    if (ui.selectedSpotId && (isMobile() || !ui.detailSpotId)) {
+      const spot = getSpotById(ui.selectedSpotId);
+      if (!spot) {
+        deck.innerHTML = '';
+        return;
+      }
+
+      const rawList = getFilteredSpots();
+      const stepList = (['1', '2', '3'].includes(String(ui.dayFilter)) && spot.id !== 'hilton-atrium')
+        ? rawList.filter((s) => s.id !== 'hilton-atrium')
+        : rawList;
+      const idx = stepList.findIndex((s) => s.id === spot.id);
+      const cat = DATA.categories[spot.category] || DATA.categories.gem;
+      const fav = isFav(spot.id);
+      const vis = isVisited(spot.id);
+      const nav = primaryNav(spot);
+      const dayBadge = spot.day > 0 && spot.day < 4 ? `Tag ${spot.day} · #${spot.dayOrder}` : spot.day === 0 ? 'Hotel' : 'Bonus';
+
+      deck.innerHTML = `
+        <div id="map-preview-card" class="map-preview-card">
+          <div class="preview-top-row">
+            <span class="preview-cat-label">
+              <span class="cat-dot" style="background:${cat.color};"></span>
+              ${escapeHtml(cat.label)} · ${dayBadge}
+            </span>
+            <div class="preview-nav-group">
+              ${stepList.length > 1 ? `
+                <button id="btn-prev-spot" class="step-arrow-btn" title="Vorheriger Ort" aria-label="Vorheriger Ort">${SVG_ICONS.chevLeft}</button>
+                <span class="preview-counter">${idx >= 0 ? idx + 1 : 1}/${stepList.length}</span>
+                <button id="btn-next-spot" class="step-arrow-btn" title="Nächster Ort" aria-label="Nächster Ort">${SVG_ICONS.chevRight}</button>
+              ` : ''}
+              <button id="btn-close-preview" class="close-circle-btn" title="Schließen" aria-label="Vorschau schließen">${SVG_ICONS.close}</button>
+            </div>
+          </div>
+
+          <div id="preview-open-detail" class="preview-body">
+            <h2 class="preview-title">${vis ? '✓ ' : ''}${escapeHtml(spot.name)}</h2>
+            <p class="preview-meta">${escapeHtml(spot.district)} · ${escapeHtml(formatWalkShort(spot))}${spot.reserveRecommended ? ' · Reservieren' : ''}</p>
+            <p class="preview-tagline">${escapeHtml(spot.tagline)}</p>
+          </div>
+
+          <div class="preview-actions">
+            <a class="preview-nav-cta" href="${nav.url}" target="_blank" rel="noopener">
+              ${SVG_ICONS.nav}
+              <span>${nav.label}</span>
+            </a>
+            <button id="btn-preview-details" class="preview-details-btn">Details</button>
+            ${spot.category !== 'hotel' ? `
+              <button class="round-action-btn ${fav ? 'fav-on' : ''}" data-action="fav" data-id="${spot.id}" aria-label="Favorit">
+                ${fav ? SVG_ICONS.heartFill : SVG_ICONS.heart}
+              </button>
+              <button class="round-action-btn ${vis ? 'vis-on' : ''}" data-action="vis" data-id="${spot.id}" aria-label="Besucht">
+                ${SVG_ICONS.check}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      // Bind card events + horizontal swipe
+      const openDet = () => openSpotDetail(spot.id);
+      document.getElementById('preview-open-detail').addEventListener('click', openDet);
+      document.getElementById('btn-preview-details').addEventListener('click', openDet);
+      document.getElementById('btn-close-preview').addEventListener('click', () => {
+        ui.selectedSpotId = null;
+        renderMap();
+      });
+
+      const stepSpot = (delta) => {
+        if (stepList.length < 2) return;
+        const nextIdx = (idx + delta + stepList.length) % stepList.length;
+        selectSpotOnMap(stepList[nextIdx].id, { pan: true, openDesktopDetail: false });
+      };
+
+      const prevBtn = document.getElementById('btn-prev-spot');
+      const nextBtn = document.getElementById('btn-next-spot');
+      if (prevBtn) prevBtn.addEventListener('click', () => stepSpot(-1));
+      if (nextBtn) nextBtn.addEventListener('click', () => stepSpot(1));
+
+      const cardEl = document.getElementById('map-preview-card');
+      let sx = 0;
+      let sy = 0;
+      cardEl.addEventListener('touchstart', (e) => {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      cardEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          stepSpot(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      deck.querySelectorAll('[data-action="fav"]').forEach((b) => b.addEventListener('click', (e) => toggleFavorite(b.dataset.id, e)));
+      deck.querySelectorAll('[data-action="vis"]').forEach((b) => b.addEventListener('click', (e) => toggleVisited(b.dataset.id, e)));
+      return;
+    }
+
+    // Case 2: No spot selected, but a Day (1, 2, or 3) is active -> ultra-clean Day Route Launch Pill
+    if (['1', '2', '3'].includes(String(ui.dayFilter))) {
+      const dayNum = Number(ui.dayFilter);
+      const dayMeta = DATA.days.find((d) => d.day === dayNum);
+      const dayStops = getAllSpots().filter((s) => s.day === dayNum).sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99));
+      const done = dayStops.filter((s) => isVisited(s.id)).length;
+      const nextStop = dayStops.find((s) => !isVisited(s.id)) || dayStops[0];
+      const routeMeta = ROUTES[String(dayNum)];
+      const kmStr = routeMeta ? `${(routeMeta.totalDistanceM / 1000).toFixed(1).replace('.', ',')} km` : '';
+
+      deck.innerHTML = `
+        <div class="route-launch-pill">
+          <div class="route-launch-meta">
+            <div class="route-launch-title">${escapeHtml(dayMeta.title)}</div>
+            <div class="route-launch-sub">${kmStr ? `${kmStr} · ` : ''}${done}/${dayStops.length} erledigt · Nächster: ${escapeHtml(nextStop ? nextStop.name : '')}</div>
+          </div>
+          ${nextStop ? `
+            <button id="btn-launch-next" class="route-launch-btn" style="background:${dayMeta.color};">
+              ${done > 0 ? 'Weiter' : 'Starten'} ${SVG_ICONS.chevRight}
+            </button>
+          ` : ''}
+        </div>
+      `;
+      const btn = document.getElementById('btn-launch-next');
+      if (btn && nextStop) {
+        btn.addEventListener('click', () => selectSpotOnMap(nextStop.id, { pan: true, openDesktopDetail: false }));
+      }
+      return;
+    }
+
+    deck.innerHTML = '';
+  }
+
+  // -------------------- Selection & Detail Actions --------------------
+  function selectSpotOnMap(id, opts = {}) {
+    const spot = getSpotById(id);
+    if (!spot) return;
+    ui.selectedSpotId = id;
+    if (opts.openDesktopDetail && !isMobile()) {
+      ui.detailSpotId = id;
+      renderPanel();
+    }
+    if (opts.pan) panToSpotCleanly(spot);
     renderMap();
-    renderPanel();
-    const pb = document.getElementById('panel-body');
-    if (pb) pb.scrollTop = 0;
+  }
+
+  function openSpotDetail(id) {
+    const spot = getSpotById(id);
+    if (!spot) return;
+    ui.selectedSpotId = id;
+    ui.detailSpotId = id;
+
+    if (isMobile()) {
+      const backdrop = document.getElementById('detail-sheet-backdrop');
+      const content = document.getElementById('detail-sheet-content');
+      content.innerHTML = buildDetailHtml(spot, true);
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      content.scrollTop = 0;
+      bindDetailEvents(content, spot);
+    } else {
+      renderPanel();
+      panToSpotCleanly(spot);
+      renderMap();
+      const pb = document.getElementById('panel-body');
+      if (pb) pb.scrollTop = 0;
+    }
+  }
+
+  function closeSpotDetail() {
+    ui.detailSpotId = null;
+    const backdrop = document.getElementById('detail-sheet-backdrop');
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    if (!isMobile()) {
+      renderPanel();
+      renderMap();
+    }
+  }
+
+  function showSpotOnMapFromAnywhere(id) {
+    const spot = getSpotById(id);
+    if (!spot) return;
+    closeSpotDetail();
+    // Ensure spot isn't hidden by an incompatible filter
+    if (ui.dayFilter !== 'all' && Number(ui.dayFilter) !== spot.day && spot.id !== 'hilton-atrium') {
+      ui.dayFilter = 'all';
+      syncDayPills();
+    }
+    if (ui.categoryFilter !== 'all' && ui.categoryFilter !== spot.category) {
+      ui.categoryFilter = 'all';
+    }
+    if (isMobile()) switchMobileTab('map');
+    ui.selectedSpotId = id;
+    renderMap();
+    setTimeout(() => {
+      map.invalidateSize();
+      panToSpotCleanly(spot);
+    }, 60);
   }
 
   function toggleFavorite(id, ev) {
@@ -435,12 +654,13 @@
       showToast('Aus Favoriten entfernt');
     } else {
       userState.favorites.push(id);
-      showToast('Zu euren Favoriten hinzugefügt ♥');
+      showToast('Als Favorit gemerkt');
     }
     saveUserState();
     updateBadges();
     renderMap();
     renderPanel();
+    if (ui.detailSpotId === id && isMobile()) openSpotDetail(id);
   }
 
   function toggleVisited(id, ev) {
@@ -451,11 +671,12 @@
       showToast('Wieder als offen markiert');
     } else {
       userState.visited.push(id);
-      showToast('Abgehakt — stark! ✓');
+      showToast('Abgehakt ✓');
     }
     saveUserState();
     renderMap();
     renderPanel();
+    if (ui.detailSpotId === id && isMobile()) openSpotDetail(id);
   }
 
   function deleteCustomSpot(id) {
@@ -464,6 +685,7 @@
     userState.visited = userState.visited.filter((v) => v !== id);
     delete userState.notes[id];
     if (ui.selectedSpotId === id) ui.selectedSpotId = null;
+    closeSpotDetail();
     saveUserState();
     updateBadges();
     renderMap();
@@ -478,320 +700,367 @@
     if (dBadge) dBadge.textContent = String(count);
     if (mBadge) {
       mBadge.textContent = String(count);
-      mBadge.style.display = count > 0 ? 'inline-flex' : 'none';
+      mBadge.hidden = count === 0;
     }
   }
 
-  // -------------------- Rendering Panel Views --------------------
-  function renderSpotCard(spot) {
+  // -------------------- Detail View HTML & Events --------------------
+  function buildDetailHtml(spot, isSheet) {
     const cat = DATA.categories[spot.category] || DATA.categories.gem;
     const fav = isFav(spot.id);
     const vis = isVisited(spot.id);
-    const selected = ui.selectedSpotId === spot.id;
-    const dayLabel = spot.day === 0 ? 'Hotel' : spot.day === 4 ? 'Bonus' : `Tag ${spot.day} · #${spot.dayOrder}`;
-
-    return `
-      <article class="spot-card ${selected ? 'selected' : ''} ${vis ? 'visited' : ''}" data-spot-id="${spot.id}">
-        <div class="spot-card-top">
-          <div style="flex:1; min-width:0;">
-            <div class="spot-badge-row">
-              <span class="cat-pill" style="background:${cat.color};">${cat.icon} ${escapeHtml(cat.label)}</span>
-              <span class="day-tag">${dayLabel}</span>
-              ${spot.indoor ? '<span class="indoor-tag">Indoor</span>' : ''}
-            </div>
-            <h2 class="spot-title">${vis ? '✓ ' : ''}${escapeHtml(spot.name)}</h2>
-            <p class="spot-tagline">${escapeHtml(spot.tagline)}</p>
-            <div class="spot-meta-row">
-              <span class="spot-meta-item">📍 ${escapeHtml(spot.district)}</span>
-              <span class="spot-meta-item">🚶 ${escapeHtml(formatDistanceInfo(spot))}</span>
-              ${spot.reserveRecommended ? '<span class="spot-meta-item" style="color:#b84a2f;font-weight:700;">★ Reservierung empfohlen</span>' : ''}
-            </div>
-          </div>
-          ${spot.category !== 'hotel' ? `
-            <div class="spot-quick-actions">
-              <button class="mini-toggle ${fav ? 'fav-active' : ''}" data-action="fav" data-id="${spot.id}" title="Favorit" aria-label="Als Favorit markieren">
-                ${fav ? '♥' : '♡'}
-              </button>
-              <button class="mini-toggle ${vis ? 'done-active' : ''}" data-action="vis" data-id="${spot.id}" title="Besucht abhaken" aria-label="Als besucht markieren">
-                ✓
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      </article>
-    `;
-  }
-
-  function renderDetailView(spot) {
-    const cat = DATA.categories[spot.category] || DATA.categories.gem;
-    const fav = isFav(spot.id);
-    const vis = isVisited(spot.id);
+    const nav = primaryNav(spot);
     const noteText = userState.notes[spot.id] || '';
-    const isCustom = Boolean(spot.isCustom);
+    const dayTag = spot.day > 0 && spot.day < 4 ? `Tag ${spot.day} · Stopp #${spot.dayOrder}` : spot.day === 0 ? 'Euer Hotel' : 'Bonus';
 
     return `
-      <div class="detail-view">
-        <div class="detail-back-bar">
-          <button id="btn-detail-back" class="back-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            Zurück zur Liste
-          </button>
-          <div style="display:flex;gap:6px;">
+      <div class="detail-content">
+        <div class="detail-nav-row">
+          ${isSheet
+            ? `<button class="pill-back-btn" id="btn-detail-show-map">${SVG_ICONS.pin} Auf Karte</button>`
+            : `<button class="pill-back-btn" id="btn-detail-back">${SVG_ICONS.chevLeft} Zurück</button>`}
+          <div style="display:flex;align-items:center;gap:6px;">
             ${spot.category !== 'hotel' ? `
-              <button class="mini-toggle ${fav ? 'fav-active' : ''}" data-action="fav" data-id="${spot.id}" title="Favorit">${fav ? '♥' : '♡'}</button>
-              <button class="mini-toggle ${vis ? 'done-active' : ''}" data-action="vis" data-id="${spot.id}" title="Besucht">✓</button>
+              <button class="round-action-btn ${fav ? 'fav-on' : ''}" data-action="fav" data-id="${spot.id}" aria-label="Favorit">
+                ${fav ? SVG_ICONS.heartFill : SVG_ICONS.heart}
+              </button>
+              <button class="round-action-btn ${vis ? 'vis-on' : ''}" data-action="vis" data-id="${spot.id}" aria-label="Besucht">
+                ${SVG_ICONS.check}
+              </button>
             ` : ''}
+            ${isSheet ? `<button class="close-circle-btn" id="btn-detail-close" aria-label="Schließen">${SVG_ICONS.close}</button>` : ''}
           </div>
         </div>
 
-        <div class="detail-card">
-          <div class="spot-badge-row">
-            <span class="cat-pill" style="background:${cat.color};">${cat.icon} ${escapeHtml(cat.label)}</span>
-            ${spot.day > 0 && spot.day < 4 ? `<span class="day-tag">Tag ${spot.day} · Stopp #${spot.dayOrder}</span>` : ''}
-            ${spot.indoor ? '<span class="indoor-tag">Regenfest / Indoor</span>' : ''}
-            ${isCustom ? '<span class="day-tag">Eigener Pin</span>' : ''}
+        <div class="detail-header-block">
+          <div class="spot-card-eyebrow">
+            <span class="cat-dot" style="background:${cat.color};"></span>
+            <span>${escapeHtml(cat.label)}</span>
+            <span>·</span>
+            <span>${dayTag}</span>
+            ${spot.indoor ? '<span>· Indoor</span>' : ''}
           </div>
 
           <h2 class="detail-title">${escapeHtml(spot.name)}</h2>
-          ${spot.czechName ? `<p class="detail-czech">${escapeHtml(spot.czechName)} · ${escapeHtml(spot.district)}</p>` : ''}
+          <p class="detail-subtitle">${escapeHtml(spot.czechName || spot.district)} · ${escapeHtml(spot.district)}</p>
           <p class="detail-desc">${escapeHtml(spot.description)}</p>
 
           ${spot.insiderTip ? `
-            <div class="tip-box">
-              <div class="tip-box-label">✦ Insider-Tipp</div>
+            <div class="insider-callout">
+              <div class="insider-label">Insider-Tipp</div>
               <p>${escapeHtml(spot.insiderTip)}</p>
             </div>
           ` : ''}
 
-          <div class="detail-facts">
-            <div class="fact-row"><span class="fact-icon">📍</span><div><span class="fact-label">Adresse:</span>${escapeHtml(spot.address)}</div></div>
-            <div class="fact-row"><span class="fact-icon">🚶</span><div><span class="fact-label">Entfernung:</span>${escapeHtml(formatDistanceInfo(spot))}</div></div>
-            ${spot.transitFromHotel ? `<div class="fact-row"><span class="fact-icon">🚇</span><div><span class="fact-label">Anfahrt:</span>${escapeHtml(spot.transitFromHotel)}</div></div>` : ''}
-            ${spot.hours ? `<div class="fact-row"><span class="fact-icon">🕒</span><div><span class="fact-label">Zeiten:</span>${escapeHtml(spot.hours)}</div></div>` : ''}
-            ${spot.bestTime ? `<div class="fact-row"><span class="fact-icon">✨</span><div><span class="fact-label">Beste Zeit:</span>${escapeHtml(spot.bestTime)}</div></div>` : ''}
-            ${spot.priceHint ? `<div class="fact-row"><span class="fact-icon">💳</span><div><span class="fact-label">Preis:</span>${escapeHtml(spot.priceHint)} ${spot.duration ? `· ${escapeHtml(spot.duration)}` : ''}</div></div>` : ''}
+          <div class="facts-list">
+            <div class="fact-line">${SVG_ICONS.pin}<div><strong>${escapeHtml(spot.address)}</strong><br/>${escapeHtml(formatWalkShort(spot))}</div></div>
+            ${spot.transitFromHotel ? `<div class="fact-line">${SVG_ICONS.tram}<div>${escapeHtml(spot.transitFromHotel)}</div></div>` : ''}
+            ${spot.hours ? `<div class="fact-line">${SVG_ICONS.clock}<div>${escapeHtml(spot.hours)}</div></div>` : ''}
+            ${spot.bestTime ? `<div class="fact-line">${SVG_ICONS.spark}<div><strong>Beste Zeit:</strong> ${escapeHtml(spot.bestTime)}</div></div>` : ''}
+            ${spot.priceHint ? `<div class="fact-line">${SVG_ICONS.card}<div>${escapeHtml(spot.priceHint)}${spot.duration ? ` · ${escapeHtml(spot.duration)}` : ''}</div></div>` : ''}
           </div>
 
-          <div class="nav-btn-grid">
-            <a class="btn-primary" href="${appleMapsUrl(spot)}" target="_blank" rel="noopener">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-              Apple Karten
+          <div class="cta-stack">
+            <a class="btn-primary btn-full" href="${nav.url}" target="_blank" rel="noopener">
+              ${SVG_ICONS.nav} Route in ${nav.label} starten
             </a>
-            <a class="btn-teal" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              Google Maps
-            </a>
+            <div class="btn-row-2">
+              <a class="btn-secondary" href="${nav.altUrl}" target="_blank" rel="noopener">${nav.altLabel}</a>
+              ${spot.website
+                ? `<a class="btn-secondary" href="${spot.website}" target="_blank" rel="noopener">Website ↗</a>`
+                : `<button class="btn-secondary" id="btn-detail-copy-addr">Adresse kopieren</button>`}
+            </div>
           </div>
 
-          ${spot.website ? `
-            <a class="btn-secondary btn-full" href="${spot.website}" target="_blank" rel="noopener" style="margin-bottom:6px;">
-              Offizielle Website / Reservierung ↗
-            </a>
-          ` : ''}
-
-          <div class="note-section">
-            <label class="note-label" for="spot-note-input">Eure gemeinsame Notiz (wird beim Teilen mitgesendet)</label>
-            <textarea id="spot-note-input" class="note-textarea" data-spot-id="${spot.id}" placeholder="z. B. Tisch für Freitag 19:30 reserviert …">${escapeHtml(noteText)}</textarea>
+          <div class="note-box">
+            <label for="spot-note-input">Eure gemeinsame Notiz</label>
+            <textarea id="spot-note-input" class="note-textarea" placeholder="z. B. Tisch für 19:30 reserviert …">${escapeHtml(noteText)}</textarea>
           </div>
 
-          ${isCustom ? `
-            <button id="btn-delete-custom" class="btn-secondary btn-full" style="margin-top:10px;color:#b83227;" data-id="${spot.id}">
-              Eigenen Spot löschen
-            </button>
+          ${spot.isCustom ? `
+            <button id="btn-delete-custom" class="btn-secondary btn-full" style="margin-top:10px;color:#b83227;">Eigenen Spot löschen</button>
           ` : ''}
         </div>
       </div>
     `;
   }
 
-  function renderExploreTab() {
-    const spots = getFilteredSpots();
-    const iosBanner = isIosSafariNotInstalled()
-      ? `
-        <div class="ios-banner visible">
-          <div class="ios-banner-text">
-            <strong>Auf dem iPhone wie eine echte App nutzen:</strong>
-            Unten in Safari auf das <strong>Teilen-Symbol (↑)</strong> tippen → <strong>„Zum Home-Bildschirm“</strong> wählen.
-          </div>
-          <button id="btn-dismiss-ios" style="font-size:16px;color:#1f5f6b;padding:2px 6px;" aria-label="Hinweis schließen">×</button>
+  function bindDetailEvents(root, spot) {
+    const back = root.querySelector('#btn-detail-back');
+    if (back) back.addEventListener('click', closeSpotDetail);
+
+    const close = root.querySelector('#btn-detail-close');
+    if (close) close.addEventListener('click', closeSpotDetail);
+
+    const showMap = root.querySelector('#btn-detail-show-map');
+    if (showMap) showMap.addEventListener('click', () => showSpotOnMapFromAnywhere(spot.id));
+
+    const copyBtn = root.querySelector('#btn-detail-copy-addr');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(`${spot.name}, ${spot.address}`);
+          showToast('Adresse kopiert');
+        } catch {
+          showToast(spot.address);
+        }
+      });
+    }
+
+    const noteEl = root.querySelector('#spot-note-input');
+    if (noteEl) {
+      noteEl.addEventListener('input', (e) => {
+        if (e.target.value.trim()) userState.notes[spot.id] = e.target.value;
+        else delete userState.notes[spot.id];
+        saveUserState();
+      });
+    }
+
+    const delBtn = root.querySelector('#btn-delete-custom');
+    if (delBtn) delBtn.addEventListener('click', () => deleteCustomSpot(spot.id));
+
+    root.querySelectorAll('[data-action="fav"]').forEach((b) => b.addEventListener('click', (e) => toggleFavorite(b.dataset.id, e)));
+    root.querySelectorAll('[data-action="vis"]').forEach((b) => b.addEventListener('click', (e) => toggleVisited(b.dataset.id, e)));
+  }
+
+  // -------------------- Panel Views (3 Tage, Orte, Guide) --------------------
+  function renderDaysView() {
+    const dayNum = ui.activeItineraryDay;
+    const dayMeta = DATA.days.find((d) => d.day === dayNum);
+    const routeObj = ROUTES[String(dayNum)];
+    const stops = getAllSpots()
+      .filter((s) => s.day === dayNum)
+      .sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99));
+
+    const doneCount = stops.filter((s) => isVisited(s.id)).length;
+    const pct = stops.length ? Math.round((doneCount / stops.length) * 100) : 0;
+    const kmText = routeObj ? `${(routeObj.totalDistanceM / 1000).toFixed(1).replace('.', ',')} km` : '';
+    const nextOpen = stops.find((s) => !isVisited(s.id)) || stops[0];
+
+    const findLeg = (fromId, toId) => {
+      if (!routeObj || !routeObj.legs) return null;
+      return routeObj.legs.find((l) => l.from === fromId && l.to === toId) || null;
+    };
+
+    const originText = dayNum === 2
+      ? { title: 'Anfahrt ab Hilton per Tram 22', sub: 'Metro B Florenc → Národní třída, Tram 22 bis Pražský hrad (~25 Min)' }
+      : { title: 'Start: Hilton Prague Atrium', sub: 'Pobřežní 311/1 · direkt zu Fuß loslaufen' };
+
+    return `
+      <div class="seg-control" role="tablist" aria-label="Tag wählen">
+        ${[1, 2, 3].map((d) => `
+          <button class="seg-btn ${dayNum === d ? 'active' : ''}" data-itin-day="${d}">Tag ${d}</button>
+        `).join('')}
+      </div>
+
+      <section class="day-hero">
+        <h2 class="day-hero-title" style="color:${dayMeta.color};">${escapeHtml(dayMeta.title)}</h2>
+        <p class="day-hero-sub">${escapeHtml(dayMeta.subtitle)}</p>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:${dayMeta.color};"></div>
         </div>
-      `
-      : '';
+        <div class="day-hero-stats">
+          <span>${doneCount} von ${stops.length} erledigt</span>
+          <span>${kmText ? `${kmText} Route` : ''}</span>
+        </div>
+        <div class="btn-row-2">
+          <button id="btn-day-on-map" class="btn-primary" style="background:${dayMeta.color};height:40px;font-size:13px;">
+            ${SVG_ICONS.pin} Auf Karte
+          </button>
+          <button id="btn-day-next" class="btn-secondary" style="height:40px;font-size:13px;">
+            ${SVG_ICONS.nav} ${doneCount > 0 ? 'Nächster Stopp' : 'Route starten'}
+          </button>
+        </div>
+      </section>
 
-    const catButtons = [
-      { key: 'all', label: 'Alle', color: '#1e1b18' },
-      { key: 'classic', label: 'Klassiker', color: DATA.categories.classic.color },
-      { key: 'view', label: 'Aussicht', color: DATA.categories.view.color },
-      { key: 'gem', label: 'Geheimtipps', color: DATA.categories.gem.color },
-      { key: 'cafe', label: 'Cafés', color: DATA.categories.cafe.color },
-      { key: 'food', label: 'Essen', color: DATA.categories.food.color },
-      { key: 'evening', label: 'Abends', color: DATA.categories.evening.color }
+      <div class="timeline-list">
+        <div class="timeline-origin" data-open-spot="hilton-atrium">
+          <span class="timeline-origin-dot">${SVG_ICONS.hotel}</span>
+          <div style="min-width:0;">
+            <div style="font-size:13.5px;font-weight:700;">${originText.title}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${originText.sub}</div>
+          </div>
+        </div>
+
+        ${stops.map((s, idx) => {
+          const prevId = idx === 0 ? 'hilton-atrium' : stops[idx - 1].id;
+          const leg = findLeg(prevId, s.id);
+          const done = isVisited(s.id);
+          const cat = DATA.categories[s.category] || DATA.categories.gem;
+          const legIcon = leg && leg.mode !== 'walk' ? SVG_ICONS.tram : SVG_ICONS.walk;
+          const legLabel = leg
+            ? leg.label
+            : idx === 0 && dayNum === 2
+              ? 'Tram 22 hoch zur Prager Burg (~25 Min ab Hilton)'
+              : formatWalkShort(s);
+
+          return `
+            <div class="timeline-connector">
+              <span class="connector-pill">${legIcon} ${escapeHtml(legLabel)}</span>
+            </div>
+            <div class="timeline-card ${done ? 'is-done' : ''}" data-open-spot="${s.id}">
+              <button class="timeline-step-circle ${done ? 'is-done' : ''}" style="background:${dayMeta.color};" data-action="vis" data-id="${s.id}" title="Abhaken" aria-label="Stopp ${s.dayOrder} abhaken">
+                ${done ? SVG_ICONS.check : s.dayOrder}
+              </button>
+              <div class="timeline-card-body">
+                <div class="timeline-card-title">${escapeHtml(s.name)}</div>
+                <div class="timeline-card-sub">${escapeHtml(cat.label)} · ${escapeHtml(s.bestTime || s.district)}${s.reserveRecommended ? ' · Reservieren' : ''}</div>
+              </div>
+              <span class="timeline-chevron">${SVG_ICONS.chevRight}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderSpotCard(spot) {
+    const cat = DATA.categories[spot.category] || DATA.categories.gem;
+    const fav = isFav(spot.id);
+    const vis = isVisited(spot.id);
+    const isSel = ui.selectedSpotId === spot.id;
+    const dayTag = spot.day === 0 ? 'Hotel' : spot.day === 4 ? 'Bonus' : `Tag ${spot.day}`;
+
+    return `
+      <article class="spot-card ${isSel ? 'selected' : ''} ${vis ? 'is-visited' : ''}" data-open-spot="${spot.id}">
+        <div class="spot-card-main">
+          <div class="spot-card-eyebrow">
+            <span class="cat-dot" style="background:${cat.color};"></span>
+            <span>${escapeHtml(cat.label)}</span>
+            <span>·</span>
+            <span>${dayTag}</span>
+            ${spot.indoor ? '<span>· Indoor</span>' : ''}
+          </div>
+          <h2 class="spot-card-title">${vis ? '✓ ' : ''}${escapeHtml(spot.name)}</h2>
+          <p class="spot-card-sub">${escapeHtml(spot.tagline)}</p>
+          <div class="spot-card-foot">${escapeHtml(spot.district)} · ${escapeHtml(formatWalkShort(spot))}${spot.reserveRecommended ? ' · Reservieren' : ''}</div>
+        </div>
+        ${spot.category !== 'hotel' ? `
+          <div class="spot-card-actions">
+            <button class="mini-btn ${fav ? 'fav-on' : ''}" data-action="fav" data-id="${spot.id}" aria-label="Favorit">
+              ${fav ? SVG_ICONS.heartFill : SVG_ICONS.heart}
+            </button>
+            <button class="mini-btn ${vis ? 'vis-on' : ''}" data-action="vis" data-id="${spot.id}" aria-label="Besucht">
+              ${SVG_ICONS.check}
+            </button>
+          </div>
+        ` : ''}
+      </article>
+    `;
+  }
+
+  function renderExploreView() {
+    const spots = getFilteredSpots({ ignoreDay: false });
+    const cats = [
+      { key: 'all', label: 'Alle' },
+      { key: 'classic', label: 'Klassiker' },
+      { key: 'view', label: 'Aussicht' },
+      { key: 'gem', label: 'Geheimtipps' },
+      { key: 'cafe', label: 'Cafés' },
+      { key: 'food', label: 'Essen' },
+      { key: 'evening', label: 'Abends' }
     ];
-
-    const quickButtons = [
-      { key: 'indoor', label: '☂ Regenfest / Indoor' },
-      { key: 'walk', label: '🚶 Ab Hilton zu Fuß' },
-      { key: 'fav', label: '♥ Favoriten' },
-      { key: 'open', label: '○ Noch offen' }
+    const quicks = [
+      { key: 'nearby', label: 'In der Nähe' },
+      { key: 'indoor', label: 'Regenfest / Indoor' },
+      { key: 'fav', label: 'Favoriten' },
+      { key: 'walk', label: 'Ab Hilton zu Fuß' },
+      { key: 'open', label: 'Noch offen' }
     ];
 
     return `
-      ${iosBanner}
-      <div class="search-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="search-input" class="search-input" type="search" value="${escapeHtml(ui.searchQuery)}" placeholder="Suchen: z. B. Kaffee, Burg, Jazz, Aussicht …" />
-        <button id="btn-search-clear" class="search-clear ${ui.searchQuery ? 'visible' : ''}" aria-label="Suche löschen">×</button>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search-input" class="search-input" type="search" value="${escapeHtml(ui.searchQuery)}" placeholder="Suchen: Kaffee, Burg, Jazz, Aussicht …" />
+          <button id="btn-search-clear" class="search-clear ${ui.searchQuery ? 'visible' : ''}" aria-label="Suche löschen">${SVG_ICONS.close}</button>
+        </div>
       </div>
 
-      <div class="chip-row" aria-label="Kategorien">
-        ${catButtons.map((c) => `
+      <div class="chip-strip">
+        ${cats.map((c) => `
           <button class="chip ${ui.categoryFilter === c.key ? 'active' : ''}" data-cat="${c.key}">
-            ${c.key !== 'all' ? `<span class="chip-dot" style="background:${c.color};"></span>` : ''}
+            ${c.key !== 'all' ? `<span class="cat-dot" style="background:${DATA.categories[c.key].color};"></span>` : ''}
             ${c.label}
           </button>
         `).join('')}
       </div>
 
-      <div class="chip-row" aria-label="Schnellfilter">
-        ${quickButtons.map((q) => `
-          <button class="chip ${ui.quickFilter === q.key ? 'active' : ''}" data-quick="${q.key}">
-            ${q.label}
-          </button>
+      <div class="chip-strip">
+        ${quicks.map((q) => `
+          <button class="chip ${ui.quickFilter === q.key ? 'active' : ''}" data-quick="${q.key}">${q.label}</button>
         `).join('')}
       </div>
 
-      <div class="results-meta">
-        <span><strong>${spots.length}</strong> ${spots.length === 1 ? 'Ort' : 'Orte'} auf der Karte</span>
-        ${(ui.dayFilter !== 'all' || ui.categoryFilter !== 'all' || ui.quickFilter !== 'none' || ui.searchQuery)
-          ? '<button id="btn-reset-filters" class="text-link-btn">Filter zurücksetzen</button>'
-          : '<span>Tipp: Pin antippen für Route</span>'}
+      <div class="list-meta-bar">
+        <span><strong>${spots.length}</strong> ${spots.length === 1 ? 'Ort' : 'Orte'}</span>
+        ${(ui.dayFilter !== 'all' || hasActiveSubFilter())
+          ? '<button id="btn-reset-filters" class="text-action-btn">Filter zurücksetzen</button>'
+          : '<button id="btn-inline-add-pin" class="text-action-btn">+ Eigenen Spot setzen</button>'}
       </div>
 
-      <div class="spot-list">
+      <div id="explore-spot-list" class="spot-list">
         ${spots.length
           ? spots.map(renderSpotCard).join('')
-          : '<div class="info-card"><h3>Keine Treffer</h3><p>Probiere einen anderen Filter oder setze die Filter oben zurück.</p></div>'}
+          : '<div class="tip-card"><h3>Keine Treffer</h3><p style="margin:0;font-size:13px;color:var(--text-secondary);">Setze die Filter zurück oder probiere einen anderen Begriff.</p></div>'}
       </div>
     `;
   }
 
-  function renderDaysTab() {
-    const all = getAllSpots();
-    return `
-      <div class="summary-card" style="padding:14px 16px;">
-        <h2 class="summary-title">Euer 3-Tage-Allrounder ab Hilton</h2>
-        <p class="summary-sub" style="margin-bottom:0;">Jeder Tag ist geografisch so gebaut, dass ihr wenig lauft, die besten Lichtzeiten erwischt und bei Kälte jederzeit warme Cafés in der Nähe habt.</p>
-      </div>
-      ${DATA.days.map((d) => {
-        const stops = all
-          .filter((s) => s.day === d.day)
-          .sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99));
-        const doneCount = stops.filter((s) => isVisited(s.id)).length;
-        return `
-          <section class="day-card">
-            <div class="day-card-head">
-              <div>
-                <h3 style="color:${d.color};">${escapeHtml(d.title)}</h3>
-                <p>${escapeHtml(d.subtitle)}</p>
-                <p style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${escapeHtml(d.walkingNote)} · <strong>${doneCount}/${stops.length} erledigt</strong></p>
-              </div>
-              <button class="day-route-btn" style="background:${d.color};" data-show-day="${d.day}">Auf Karte</button>
-            </div>
-            <div class="day-stops-timeline">
-              ${stops.map((s) => {
-                const done = isVisited(s.id);
-                const cat = DATA.categories[s.category] || DATA.categories.gem;
-                return `
-                  <div class="timeline-step" data-spot-id="${s.id}">
-                    <span class="step-num ${done ? 'done' : ''}" style="background:${d.color};">${done ? '✓' : s.dayOrder}</span>
-                    <div class="step-info">
-                      <div class="step-name">${escapeHtml(s.name)}</div>
-                      <div class="step-sub">${cat.icon} ${escapeHtml(cat.label)} · ${escapeHtml(s.bestTime || s.district)}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </section>
-        `;
-      }).join('')}
-    `;
-  }
-
-  function renderPlanTab() {
+  function renderGuideView() {
     const all = getAllSpots().filter((s) => s.category !== 'hotel');
     const visitedCount = all.filter((s) => isVisited(s.id)).length;
     const favSpots = all.filter((s) => isFav(s.id));
     const pct = all.length ? Math.round((visitedCount / all.length) * 100) : 0;
 
     return `
-      <section class="summary-card">
-        <h2 class="summary-title">Euer gemeinsamer Prag-Plan</h2>
-        <p class="summary-sub">Hakt Orte unterwegs ab, merkt euch Favoriten und synchronisiert euren Stand per 1-Klick-Link zwischen beiden Handys.</p>
-        <div class="progress-bar-track">
-          <div class="progress-bar-fill" style="width:${pct}%;"></div>
+      ${isIosSafariNotInstalled() ? `
+        <div class="ios-install-note">
+          <div>
+            <strong>Als App aufs iPhone legen:</strong><br/>
+            Unten in Safari auf <strong>Teilen</strong> tippen → <strong>„Zum Home-Bildschirm“</strong>.
+          </div>
+          <button id="btn-dismiss-ios" style="font-weight:700;padding:2px 6px;">×</button>
+        </div>
+      ` : ''}
+
+      <section class="card">
+        <h2>Euer gemeinsamer Prag-Plan</h2>
+        <p class="card-sub">Synchronisiert Favoriten, besuchte Orte, Notizen und eigene Pins mit einem Klick zwischen beiden Handys.</p>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:var(--accent);"></div>
         </div>
         <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-val">${favSpots.length}</div>
-            <div class="stat-lbl">Favoriten</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val">${visitedCount}/${all.length}</div>
-            <div class="stat-lbl">Besucht</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val">${userState.customSpots.length}</div>
-            <div class="stat-lbl">Eigene Pins</div>
-          </div>
+          <div class="stat-tile"><div class="stat-num">${favSpots.length}</div><div class="stat-lbl">Favoriten</div></div>
+          <div class="stat-tile"><div class="stat-num">${visitedCount}/${all.length}</div><div class="stat-lbl">Besucht</div></div>
+          <div class="stat-tile"><div class="stat-num">${userState.customSpots.length}</div><div class="stat-lbl">Eigene Pins</div></div>
         </div>
-
-        <div class="nav-btn-grid" style="margin-top:14px;margin-bottom:0;">
-          <button id="btn-plan-share" class="btn-primary">Stand teilen / Sync</button>
-          <button id="btn-plan-add-pin" class="btn-secondary">+ Eigener Spot</button>
+        <div class="btn-row-2">
+          <button id="btn-guide-share" class="btn-primary" style="height:40px;font-size:13px;">Stand teilen / Sync</button>
+          <button id="btn-guide-add" class="btn-secondary" style="height:40px;font-size:13px;">+ Eigener Pin</button>
         </div>
       </section>
 
-      <div class="results-meta">
-        <span><strong>Eure Favoriten (${favSpots.length})</strong></span>
-        ${favSpots.length ? '<button id="btn-filter-favs-map" class="text-link-btn">Nur Favoriten auf Karte</button>' : ''}
-      </div>
-
-      <div class="spot-list">
-        ${favSpots.length
-          ? favSpots.map(renderSpotCard).join('')
-          : '<div class="info-card"><h3>Noch keine Favoriten</h3><p>Tippe bei interessanten Orten auf das Herz (♡), um eure gemeinsame Merkliste zu füllen.</p></div>'}
-      </div>
-
-      ${userState.customSpots.length ? `
-        <div class="results-meta" style="margin-top:16px;">
-          <span><strong>Eure eigenen Spots (${userState.customSpots.length})</strong></span>
+      ${favSpots.length ? `
+        <div class="list-meta-bar">
+          <span><strong>Eure Favoriten (${favSpots.length})</strong></span>
+          <button id="btn-favs-on-map" class="text-action-btn">Auf Karte zeigen</button>
         </div>
-        <div class="spot-list">
-          ${userState.customSpots.map(renderSpotCard).join('')}
+        <div class="spot-list" style="margin-bottom:16px;">
+          ${favSpots.map(renderSpotCard).join('')}
         </div>
       ` : ''}
-    `;
-  }
 
-  function renderTipsTab() {
-    return `
-      <div class="summary-card" style="padding:14px 16px;">
-        <h2 class="summary-title">Prag-Praxis &amp; Insider-Wissen</h2>
-        <p class="summary-sub" style="margin-bottom:0;">Aktuelle Infos (Stand 2026/27) für 3 stressfreie Nächte ab dem Hilton Prague Atrium.</p>
-      </div>
-
-      ${DATA.practicalTips.map((tip) => `
-        <article class="info-card">
-          <h3><span>${tip.icon}</span> ${escapeHtml(tip.title)}</h3>
-          <ul>
-            ${tip.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
+      <div class="list-meta-bar"><span><strong>Prag-Praxis (Stand 2026/27)</strong></span></div>
+      ${DATA.practicalTips.map((t) => `
+        <article class="tip-card">
+          <h3>${escapeHtml(t.title)}</h3>
+          <ul>${t.items.map((it) => `<li>${escapeHtml(it)}</li>`).join('')}</ul>
         </article>
       `).join('')}
 
-      <article class="info-card">
-        <h3><span>🇨🇿</span> Mini-Spickzettel Tschechisch</h3>
+      <article class="tip-card">
+        <h3>Mini-Spickzettel Tschechisch</h3>
         <div class="phrase-grid">
           ${DATA.phrases.map((p) => `
             <div class="phrase-item">
@@ -801,237 +1070,335 @@
           `).join('')}
         </div>
       </article>
-
-      <article class="info-card">
-        <h3><span>📱</span> App auf iPhone &amp; Android installieren</h3>
-        <ul>
-          <li><strong>iPhone (Safari):</strong> Link in Safari öffnen → unten auf <strong>Teilen (↑)</strong> → <strong>„Zum Home-Bildschirm“</strong>.</li>
-          <li><strong>Android (Chrome):</strong> Menü (⋮) → <strong>„App installieren“</strong> bzw. „Zum Startbildschirm hinzufügen“.</li>
-          <li><strong>Offline-Bonus:</strong> Alle Spots, Routen, Notizen &amp; bereits geladene Kartenausschnitte bleiben auch ohne Empfang verfügbar.</li>
-        </ul>
-      </article>
     `;
   }
 
   function renderPanel() {
     const body = document.getElementById('panel-body');
-    const selectedSpot = ui.selectedSpotId ? getSpotById(ui.selectedSpotId) : null;
+    const activeTab = isMobile() ? ui.mobileTab : ui.desktopTab;
 
-    if (selectedSpot) {
-      body.innerHTML = renderDetailView(selectedSpot);
-    } else if (ui.activeTab === 'explore') {
-      body.innerHTML = renderExploreTab();
-    } else if (ui.activeTab === 'days') {
-      body.innerHTML = renderDaysTab();
-    } else if (ui.activeTab === 'plan') {
-      body.innerHTML = renderPlanTab();
-    } else {
-      body.innerHTML = renderTipsTab();
+    if (!isMobile() && ui.detailSpotId) {
+      const spot = getSpotById(ui.detailSpotId);
+      if (spot) {
+        body.innerHTML = buildDetailHtml(spot, false);
+        bindDetailEvents(body, spot);
+        return;
+      }
     }
 
-    bindPanelEvents();
+    if (activeTab === 'days') {
+      body.innerHTML = renderDaysView();
+    } else if (activeTab === 'explore') {
+      body.innerHTML = renderExploreView();
+    } else if (activeTab === 'guide') {
+      body.innerHTML = renderGuideView();
+    } else {
+      // Mobile 'map' tab hides side-panel via CSS
+      body.innerHTML = '';
+      return;
+    }
+
+    bindPanelEvents(body);
   }
 
-  // -------------------- Panel Event Binding --------------------
-  function bindPanelEvents() {
-    const body = document.getElementById('panel-body');
+  function bindPanelEvents(body) {
+    // Segmented Day Switcher inside 3-Tage view
+    body.querySelectorAll('[data-itin-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.activeItineraryDay = Number(btn.dataset.itinDay);
+        // Also keep desktop map synced to the day being inspected!
+        if (!isMobile()) {
+          ui.dayFilter = String(ui.activeItineraryDay);
+          syncDayPills();
+          renderMap();
+          fitVisibleSpots();
+        }
+        renderPanel();
+      });
+    });
 
-    // Back button from detail
-    const backBtn = document.getElementById('btn-detail-back');
-    if (backBtn) backBtn.addEventListener('click', closeDetail);
-
-    // Search input
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        ui.searchQuery = e.target.value;
+    const dayOnMap = body.querySelector('#btn-day-on-map');
+    if (dayOnMap) {
+      dayOnMap.addEventListener('click', () => {
+        ui.dayFilter = String(ui.activeItineraryDay);
+        ui.selectedSpotId = null;
+        syncDayPills();
+        if (isMobile()) switchMobileTab('map');
         renderMap();
-        // Keep focus without blowing away input
-        const clearBtn = document.getElementById('btn-search-clear');
-        if (clearBtn) clearBtn.classList.toggle('visible', Boolean(ui.searchQuery));
-        const list = body.querySelector('.spot-list');
-        const meta = body.querySelector('.results-meta');
-        const filtered = getFilteredSpots();
-        if (list) {
-          list.innerHTML = filtered.length
-            ? filtered.map(renderSpotCard).join('')
-            : '<div class="info-card"><h3>Keine Treffer</h3><p>Probiere einen anderen Suchbegriff.</p></div>';
-        }
-        if (meta) {
-          meta.innerHTML = `<span><strong>${filtered.length}</strong> ${filtered.length === 1 ? 'Ort' : 'Orte'} auf der Karte</span><button id="btn-reset-filters" class="text-link-btn">Filter zurücksetzen</button>`;
-        }
-        bindDynamicCards();
+        setTimeout(() => { map.invalidateSize(); fitVisibleSpots(); }, 60);
       });
     }
 
-    const searchClear = document.getElementById('btn-search-clear');
-    if (searchClear) {
-      searchClear.addEventListener('click', () => {
+    const dayNext = body.querySelector('#btn-day-next');
+    if (dayNext) {
+      dayNext.addEventListener('click', () => {
+        const stops = getAllSpots()
+          .filter((s) => s.day === ui.activeItineraryDay)
+          .sort((a, b) => (a.dayOrder || 99) - (b.dayOrder || 99));
+        const next = stops.find((s) => !isVisited(s.id)) || stops[0];
+        if (!next) return;
+        ui.dayFilter = String(ui.activeItineraryDay);
+        syncDayPills();
+        if (isMobile()) switchMobileTab('map');
+        ui.selectedSpotId = next.id;
+        renderMap();
+        setTimeout(() => { map.invalidateSize(); panToSpotCleanly(next); }, 60);
+      });
+    }
+
+    // Search input (smooth live list update without losing focus)
+    const searchInput = body.querySelector('#search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        ui.searchQuery = e.target.value;
+        const clearBtn = body.querySelector('#btn-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('visible', Boolean(ui.searchQuery));
+        const listEl = body.querySelector('#explore-spot-list');
+        const filtered = getFilteredSpots();
+        if (listEl) {
+          listEl.innerHTML = filtered.length
+            ? filtered.map(renderSpotCard).join('')
+            : '<div class="tip-card"><h3>Keine Treffer</h3><p style="margin:0;font-size:13px;color:var(--text-secondary);">Anderen Suchbegriff testen.</p></div>';
+          bindCardClicks(listEl);
+        }
+        renderMap();
+      });
+    }
+
+    const clearBtn = body.querySelector('#btn-search-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
         ui.searchQuery = '';
         renderMap();
         renderPanel();
       });
     }
 
-    // Category filter chips
-    body.querySelectorAll('[data-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ui.categoryFilter = btn.dataset.cat;
+    body.querySelectorAll('[data-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        ui.categoryFilter = b.dataset.cat;
         renderMap();
         renderPanel();
       });
     });
 
-    // Quick filter chips
-    body.querySelectorAll('[data-quick]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.quick;
-        ui.quickFilter = ui.quickFilter === key ? 'none' : key;
+    body.querySelectorAll('[data-quick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.quick;
+        ui.quickFilter = ui.quickFilter === k ? 'none' : k;
         renderMap();
         renderPanel();
       });
     });
 
-    // Day route show button inside 3-Days view
-    body.querySelectorAll('[data-show-day]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setDayFilter(btn.dataset.showDay, true);
-        if (isMobile()) setSheetState('peek');
-      });
-    });
-
-    // Spot note autosave
-    const noteInput = document.getElementById('spot-note-input');
-    if (noteInput) {
-      noteInput.addEventListener('input', (e) => {
-        const id = e.target.dataset.spotId;
-        const val = e.target.value;
-        if (val.trim()) userState.notes[id] = val;
-        else delete userState.notes[id];
-        saveUserState();
-      });
+    const resetBtn = body.querySelector('#btn-reset-filters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetFilters);
     }
 
-    // Delete custom spot
-    const delBtn = document.getElementById('btn-delete-custom');
-    if (delBtn) {
-      delBtn.addEventListener('click', () => deleteCustomSpot(delBtn.dataset.id));
-    }
+    const addInline = body.querySelector('#btn-inline-add-pin');
+    if (addInline) addInline.addEventListener('click', enterPinMode);
 
-    // Plan tab buttons
-    const planShare = document.getElementById('btn-plan-share');
-    if (planShare) planShare.addEventListener('click', openShareModal);
+    const gShare = body.querySelector('#btn-guide-share');
+    if (gShare) gShare.addEventListener('click', openShareModal);
 
-    const planAdd = document.getElementById('btn-plan-add-pin');
-    if (planAdd) planAdd.addEventListener('click', enterPinMode);
+    const gAdd = body.querySelector('#btn-guide-add');
+    if (gAdd) gAdd.addEventListener('click', enterPinMode);
 
-    const favMapBtn = document.getElementById('btn-filter-favs-map');
-    if (favMapBtn) {
-      favMapBtn.addEventListener('click', () => {
-        ui.quickFilter = 'fav';
+    const favsMap = body.querySelector('#btn-favs-on-map');
+    if (favsMap) {
+      favsMap.addEventListener('click', () => {
         ui.dayFilter = 'all';
         ui.categoryFilter = 'all';
-        switchTab('explore');
+        ui.quickFilter = 'fav';
         syncDayPills();
+        if (isMobile()) switchMobileTab('map');
         renderMap();
-        fitVisibleSpots();
-        if (isMobile()) setSheetState('peek');
+        setTimeout(() => { map.invalidateSize(); fitVisibleSpots(); }, 60);
       });
     }
 
-    const dismissIos = document.getElementById('btn-dismiss-ios');
-    if (dismissIos) {
-      dismissIos.addEventListener('click', () => {
+    const disIos = body.querySelector('#btn-dismiss-ios');
+    if (disIos) {
+      disIos.addEventListener('click', () => {
         userState.iosBannerDismissed = true;
         saveUserState();
         renderPanel();
       });
     }
 
-    bindDynamicCards();
+    bindCardClicks(body);
   }
 
-  function bindDynamicCards() {
-    const body = document.getElementById('panel-body');
-
-    const resetBtn = document.getElementById('btn-reset-filters');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        ui.dayFilter = 'all';
-        ui.categoryFilter = 'all';
-        ui.quickFilter = 'none';
-        ui.searchQuery = '';
-        syncDayPills();
-        renderMap();
-        renderPanel();
-        fitVisibleSpots();
-      });
-    }
-
-    body.querySelectorAll('[data-spot-id]').forEach((el) => {
+  function bindCardClicks(root) {
+    root.querySelectorAll('[data-open-spot]').forEach((el) => {
       el.addEventListener('click', (e) => {
         if (e.target.closest('[data-action]')) return;
-        selectSpot(el.dataset.spotId, { panMap: true, openSheet: true });
+        openSpotDetail(el.dataset.openSpot);
+      });
+    });
+    root.querySelectorAll('[data-action="fav"]').forEach((b) => b.addEventListener('click', (e) => toggleFavorite(b.dataset.id, e)));
+    root.querySelectorAll('[data-action="vis"]').forEach((b) => b.addEventListener('click', (e) => toggleVisited(b.dataset.id, e)));
+  }
+
+  function resetFilters() {
+    ui.dayFilter = 'all';
+    ui.categoryFilter = 'all';
+    ui.quickFilter = 'none';
+    ui.searchQuery = '';
+    syncDayPills();
+    renderMap();
+    renderPanel();
+    fitVisibleSpots();
+  }
+
+  // -------------------- Compact Map Filter Sheet --------------------
+  function openFilterSheet() {
+    const body = document.getElementById('filter-sheet-body');
+    const cats = [
+      { key: 'all', label: 'Alle' },
+      { key: 'classic', label: 'Klassiker' },
+      { key: 'view', label: 'Aussicht' },
+      { key: 'gem', label: 'Geheimtipps' },
+      { key: 'cafe', label: 'Cafés' },
+      { key: 'food', label: 'Essen' },
+      { key: 'evening', label: 'Abends & Jazz' }
+    ];
+    const quicks = [
+      { key: 'indoor', label: 'Regenfest / Indoor' },
+      { key: 'fav', label: 'Nur Favoriten' },
+      { key: 'walk', label: 'Ab Hilton zu Fuß' },
+      { key: 'open', label: 'Noch nicht besucht' }
+    ];
+
+    body.innerHTML = `
+      <div class="filter-section-lbl">Kategorie</div>
+      <div class="filter-wrap-grid">
+        ${cats.map((c) => `
+          <button class="chip ${ui.categoryFilter === c.key ? 'active' : ''}" data-fcat="${c.key}">
+            ${c.key !== 'all' ? `<span class="cat-dot" style="background:${DATA.categories[c.key].color};"></span>` : ''}
+            ${c.label}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="filter-section-lbl">Schnellfilter</div>
+      <div class="filter-wrap-grid">
+        ${quicks.map((q) => `
+          <button class="chip ${ui.quickFilter === q.key ? 'active' : ''}" data-fquick="${q.key}">${q.label}</button>
+        `).join('')}
+      </div>
+
+      <div class="btn-row-2" style="margin-top:18px;">
+        <button id="btn-filter-reset" class="btn-secondary">Zurücksetzen</button>
+        <button id="btn-filter-apply" class="btn-primary">Anwenden (${getFilteredSpots().length})</button>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-fcat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        ui.categoryFilter = b.dataset.fcat;
+        renderMap();
+        renderPanel();
+        openFilterSheet();
       });
     });
 
-    body.querySelectorAll('[data-action="fav"]').forEach((btn) => {
-      btn.addEventListener('click', (e) => toggleFavorite(btn.dataset.id, e));
+    body.querySelectorAll('[data-fquick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        ui.quickFilter = ui.quickFilter === b.dataset.fquick ? 'none' : b.dataset.fquick;
+        renderMap();
+        renderPanel();
+        openFilterSheet();
+      });
     });
 
-    body.querySelectorAll('[data-action="vis"]').forEach((btn) => {
-      btn.addEventListener('click', (e) => toggleVisited(btn.dataset.id, e));
+    body.querySelector('#btn-filter-reset').addEventListener('click', () => {
+      resetFilters();
+      closeFilterSheet();
     });
+    body.querySelector('#btn-filter-apply').addEventListener('click', () => {
+      closeFilterSheet();
+      fitVisibleSpots();
+    });
+
+    const backdrop = document.getElementById('filter-sheet-backdrop');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
   }
 
-  // -------------------- Tabs & Day Pills --------------------
-  function switchTab(tab) {
-    ui.activeTab = tab;
-    ui.selectedSpotId = null;
+  function closeFilterSheet() {
+    const backdrop = document.getElementById('filter-sheet-backdrop');
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
 
-    document.querySelectorAll('.tab-btn, .mnav-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === tab);
+  document.getElementById('btn-map-filter').addEventListener('click', openFilterSheet);
+  document.getElementById('btn-close-filter').addEventListener('click', closeFilterSheet);
+
+  // -------------------- Tab Switching (Mobile & Desktop) --------------------
+  function switchMobileTab(tab) {
+    ui.mobileTab = tab;
+    const shell = document.getElementById('app-shell');
+    shell.classList.toggle('mobile-tab-map', tab === 'map');
+
+    document.querySelectorAll('.mnav-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mtab === tab);
     });
 
-    if (isMobile() && ui.sheetState === 'peek') {
-      setSheetState('half');
+    if (tab === 'map') {
+      setTimeout(() => map.invalidateSize(), 40);
+    } else {
+      renderPanel();
+      const pb = document.getElementById('panel-body');
+      if (pb) pb.scrollTop = 0;
     }
-
-    renderMap();
-    renderPanel();
   }
 
+  function switchDesktopTab(tab) {
+    ui.desktopTab = tab;
+    ui.detailSpotId = null;
+    document.querySelectorAll('.dtab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.dtab === tab);
+    });
+    renderPanel();
+    const pb = document.getElementById('panel-body');
+    if (pb) pb.scrollTop = 0;
+  }
+
+  document.querySelectorAll('.mnav-btn').forEach((b) => {
+    b.addEventListener('click', () => switchMobileTab(b.dataset.mtab));
+  });
+
+  document.querySelectorAll('.dtab-btn').forEach((b) => {
+    b.addEventListener('click', () => switchDesktopTab(b.dataset.dtab));
+  });
+
+  // Day Pills on Map
   function syncDayPills() {
-    document.querySelectorAll('#map-day-pills .map-pill').forEach((p) => {
+    document.querySelectorAll('#map-day-pills .day-pill').forEach((p) => {
       p.classList.toggle('active', p.dataset.day === String(ui.dayFilter));
     });
   }
 
-  function setDayFilter(dayVal, fit = true) {
-    ui.dayFilter = String(dayVal);
-    ui.selectedSpotId = null;
-    syncDayPills();
-    renderMap();
-    renderPanel();
-    if (fit) fitVisibleSpots();
-  }
-
-  document.querySelectorAll('.tab-btn, .mnav-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  document.querySelectorAll('#map-day-pills .day-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      ui.dayFilter = pill.dataset.day;
+      ui.selectedSpotId = null;
+      if (['1', '2', '3'].includes(ui.dayFilter)) {
+        ui.activeItineraryDay = Number(ui.dayFilter);
+      }
+      syncDayPills();
+      renderMap();
+      renderPanel();
+      fitVisibleSpots();
+    });
   });
 
-  document.querySelectorAll('#map-day-pills .map-pill').forEach((pill) => {
-    pill.addEventListener('click', () => setDayFilter(pill.dataset.day, true));
-  });
-
-  // -------------------- Floating Map Buttons --------------------
+  // -------------------- Floating Map Controls --------------------
   document.getElementById('btn-hilton').addEventListener('click', () => {
-    selectSpot('hilton-atrium', { panMap: true, openSheet: false });
-    showToast('Hilton Prague Atrium — eure Basis');
-  });
-
-  document.getElementById('btn-fit-all').addEventListener('click', () => {
-    fitVisibleSpots();
+    selectSpotOnMap('hilton-atrium', { pan: true, openDesktopDetail: false });
+    showToast('Hilton Prague Atrium — Startpunkt');
   });
 
   document.getElementById('btn-map-style').addEventListener('click', () => {
@@ -1039,41 +1406,31 @@
     showToast(`Karte: ${TILE_STYLES[ui.mapStyleIndex].name}`);
   });
 
-  // Live GPS Tracking
   const gpsBtn = document.getElementById('btn-gps');
   gpsBtn.addEventListener('click', () => {
     if (!('geolocation' in navigator)) {
-      showToast('GPS wird in diesem Browser nicht unterstützt.');
+      showToast('GPS nicht verfügbar');
+      return;
+    }
+    if (ui.gpsWatchId !== null && ui.userLocation) {
+      map.flyTo([ui.userLocation.lat, ui.userLocation.lng], 16, { duration: 0.45 });
       return;
     }
 
-    if (ui.gpsWatchId !== null) {
-      if (ui.userLocation) {
-        map.flyTo([ui.userLocation.lat, ui.userLocation.lng], 16, { duration: 0.5 });
-      }
-      return;
-    }
-
-    showToast('Suche deinen Standort …');
+    showToast('Suche Standort …');
     gpsBtn.classList.add('active');
-
     ui.gpsWatchId = navigator.geolocation.watchPosition(
       (pos) => {
         const { latitude, longitude, accuracy } = pos.coords;
-        const firstFix = !ui.userLocation;
+        const first = !ui.userLocation;
         ui.userLocation = { lat: latitude, lng: longitude, accuracy };
 
         if (!gpsMarker) {
           gpsMarker = L.marker([latitude, longitude], {
-            icon: L.divIcon({
-              className: 'prag-marker',
-              html: '<div class="user-gps-dot"></div>',
-              iconSize: [18, 18],
-              iconAnchor: [9, 9]
-            }),
+            icon: L.divIcon({ className: 'prag-marker', html: '<div class="user-gps-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
             zIndexOffset: 2000
           }).addTo(map);
-          gpsAccuracyCircle = L.circle([latitude, longitude], {
+          gpsCircle = L.circle([latitude, longitude], {
             radius: Math.min(accuracy, 200),
             color: '#1a73e8',
             fillColor: '#1a73e8',
@@ -1082,36 +1439,39 @@
           }).addTo(map);
         } else {
           gpsMarker.setLatLng([latitude, longitude]);
-          gpsAccuracyCircle.setLatLng([latitude, longitude]).setRadius(Math.min(accuracy, 200));
+          gpsCircle.setLatLng([latitude, longitude]).setRadius(Math.min(accuracy, 200));
         }
 
-        if (firstFix) {
-          const distToPrague = haversineMeters(latitude, longitude, 50.0875, 14.421);
-          if (distToPrague < 25000) {
-            map.flyTo([latitude, longitude], 15, { duration: 0.6 });
+        if (first) {
+          const inPrague = haversineMeters(latitude, longitude, 50.0875, 14.421) < 25000;
+          if (inPrague) {
+            map.flyTo([latitude, longitude], 15, { duration: 0.55 });
             showToast('Live-Standort in Prag aktiv');
           } else {
-            showToast('GPS aktiv (du bist aktuell noch außerhalb von Prag)');
+            showToast('GPS aktiv (aktuell außerhalb von Prag)');
           }
+          renderMapBottomDeck();
           renderPanel();
         }
       },
       () => {
         gpsBtn.classList.remove('active');
         ui.gpsWatchId = null;
-        showToast('Standortfreigabe abgelehnt oder nicht verfügbar');
+        showToast('Standortfreigabe nicht erlaubt');
       },
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
     );
   });
 
-  // -------------------- Add Custom Pin Mode --------------------
+  // -------------------- Custom Pin Mode --------------------
   function enterPinMode() {
     ui.pinMode = true;
+    ui.selectedSpotId = null;
+    if (isMobile()) switchMobileTab('map');
     document.getElementById('pin-mode-banner').classList.add('visible');
     document.getElementById('btn-add-spot').classList.add('active');
     map.getContainer().style.cursor = 'crosshair';
-    if (isMobile()) setSheetState('peek');
+    renderMapBottomDeck();
   }
 
   function exitPinMode() {
@@ -1125,20 +1485,19 @@
     if (ui.pinMode) exitPinMode();
     else enterPinMode();
   });
-
   document.getElementById('btn-cancel-pin-mode').addEventListener('click', exitPinMode);
 
   map.on('click', (e) => {
     if (ui.pinMode) {
       ui.pendingPinLatLng = e.latlng;
       exitPinMode();
-      document.getElementById('modal-add-coords').textContent =
-        `Position: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      document.getElementById('modal-add-coords').textContent = `Position: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
       document.getElementById('form-add-spot').reset();
       document.getElementById('modal-add-spot').classList.add('open');
       setTimeout(() => document.getElementById('input-spot-name').focus(), 80);
-    } else if (isMobile() && ui.sheetState !== 'peek') {
-      setSheetState('peek');
+    } else if (ui.selectedSpotId) {
+      ui.selectedSpotId = null;
+      renderMap();
     }
   });
 
@@ -1149,18 +1508,16 @@
   document.getElementById('form-add-spot').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!ui.pendingPinLatLng) return;
-
     const name = document.getElementById('input-spot-name').value.trim();
     const category = document.getElementById('input-spot-category').value;
     const day = Number(document.getElementById('input-spot-day').value);
     const note = document.getElementById('input-spot-note').value.trim();
-
     if (!name) return;
 
-    const newSpot = {
+    const spot = {
       id: `custom-${Date.now()}`,
       name,
-      czechName: 'Eigener gespeicherter Ort',
+      czechName: 'Eigener Spot',
       category,
       day,
       dayOrder: 99,
@@ -1171,76 +1528,62 @@
       hours: '',
       duration: '',
       priceHint: '',
-      indoor: category === 'cafe' || category === 'food' || category === 'evening',
+      indoor: ['cafe', 'food', 'evening'].includes(category),
       walkFromHotel: haversineMeters(DATA.hotel.lat, DATA.hotel.lng, ui.pendingPinLatLng.lat, ui.pendingPinLatLng.lng) < 1700,
       reserveRecommended: false,
       bestTime: '',
       tagline: note || 'Von euch selbst auf der Karte markiert.',
-      description: note || 'Eigener gespeicherter Spot für eure Prag-Reise.',
+      description: note || 'Eigener gespeicherter Ort für eure Prag-Reise.',
       insiderTip: '',
       transitFromHotel: '',
       isCustom: true
     };
 
-    userState.customSpots.push(newSpot);
-    userState.favorites.push(newSpot.id);
-    if (note) userState.notes[newSpot.id] = note;
+    userState.customSpots.push(spot);
+    userState.favorites.push(spot.id);
+    if (note) userState.notes[spot.id] = note;
     saveUserState();
     updateBadges();
-
     document.getElementById('modal-add-spot').classList.remove('open');
-    selectSpot(newSpot.id, { panMap: true, openSheet: true });
-    showToast(`„${name}“ gespeichert!`);
+    selectSpotOnMap(spot.id, { pan: true, openDesktopDetail: !isMobile() });
+    showToast(`„${name}“ gespeichert`);
   });
 
   // -------------------- Share & Merge Sync Modal --------------------
-  function buildShareUrl() {
-    const base = window.location.href.split('#')[0];
-    return `${base}#sync=${encodeSyncPayload()}`;
-  }
-
   function openShareModal() {
-    const shareUrl = buildShareUrl();
+    const shareUrl = `${window.location.href.split('#')[0]}#sync=${encodeSyncPayload()}`;
     const modal = document.getElementById('modal-sync');
-    const body = document.getElementById('modal-sync-body');
     document.getElementById('modal-sync-title').textContent = 'Plan mit Jessica / Tolga teilen';
     document.getElementById('modal-sync-desc').textContent =
-      'Dieser Link enthält alle eure aktuellen Favoriten, besuchten Orte, Notizen und eigenen Pins. Wenn die andere Person ihn öffnet, werden beide Stände sauber zusammengeführt.';
+      'Sendet eure Favoriten, besuchten Orte, Notizen und eigenen Pins per WhatsApp/iMessage. Beim Öffnen werden beide Stände sauber zusammengeführt.';
 
+    const body = document.getElementById('modal-sync-body');
     body.innerHTML = `
-      <div class="stat-grid" style="margin-bottom:14px;">
-        <div class="stat-box"><div class="stat-val">${userState.favorites.length}</div><div class="stat-lbl">Favoriten</div></div>
-        <div class="stat-box"><div class="stat-val">${userState.visited.length}</div><div class="stat-lbl">Besucht</div></div>
-        <div class="stat-box"><div class="stat-val">${userState.customSpots.length}</div><div class="stat-lbl">Eigene Pins</div></div>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="stat-num">${userState.favorites.length}</div><div class="stat-lbl">Favoriten</div></div>
+        <div class="stat-tile"><div class="stat-num">${userState.visited.length}</div><div class="stat-lbl">Besucht</div></div>
+        <div class="stat-tile"><div class="stat-num">${userState.customSpots.length}</div><div class="stat-lbl">Eigene Pins</div></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="cta-stack">
         ${navigator.share ? '<button id="btn-native-share" class="btn-primary btn-full">Per WhatsApp / iMessage teilen</button>' : ''}
         <button id="btn-copy-sync-link" class="btn-teal btn-full">Sync-Link kopieren</button>
       </div>
     `;
-
     modal.classList.add('open');
 
-    const nativeBtn = document.getElementById('btn-native-share');
-    if (nativeBtn) {
-      nativeBtn.addEventListener('click', async () => {
+    const nat = document.getElementById('btn-native-share');
+    if (nat) {
+      nat.addEventListener('click', async () => {
         try {
-          await navigator.share({
-            title: 'Unser Prag Guide',
-            text: 'Hier ist unser aktueller Prag-Plan mit Favoriten & Notizen:',
-            url: shareUrl
-          });
+          await navigator.share({ title: 'Unser Prag Guide', text: 'Hier ist unser aktueller Prag-Plan:', url: shareUrl });
           modal.classList.remove('open');
-        } catch {
-          // User canceled share sheet
-        }
+        } catch { /* canceled */ }
       });
     }
-
     document.getElementById('btn-copy-sync-link').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        showToast('Sync-Link kopiert — einfach per Chat senden!');
+        showToast('Sync-Link kopiert');
         modal.classList.remove('open');
       } catch {
         prompt('Link kopieren:', shareUrl);
@@ -1251,27 +1594,23 @@
   function checkIncomingSyncHash() {
     const hash = window.location.hash || '';
     if (!hash.startsWith('#sync=')) return;
-    const raw = hash.slice(6);
-    const incoming = decodeSyncPayload(raw);
+    const incoming = decodeSyncPayload(hash.slice(6));
     if (!incoming) return;
 
     const modal = document.getElementById('modal-sync');
-    const body = document.getElementById('modal-sync-body');
-    document.getElementById('modal-sync-title').textContent = 'Geteilten Prag-Plan übernehmen?';
+    document.getElementById('modal-sync-title').textContent = 'Geteilten Plan übernehmen?';
     document.getElementById('modal-sync-desc').textContent =
-      'Jemand hat dir seinen aktuellen Prag-Stand geschickt. Deine eigenen Markierungen bleiben erhalten und werden zusammengeführt.';
-
+      'Deine eigenen Markierungen bleiben erhalten und werden mit dem geteilten Stand zusammengeführt.';
+    const body = document.getElementById('modal-sync-body');
     body.innerHTML = `
-      <div class="stat-grid" style="margin-bottom:14px;">
-        <div class="stat-box"><div class="stat-val">${incoming.favorites.length}</div><div class="stat-lbl">Favoriten</div></div>
-        <div class="stat-box"><div class="stat-val">${incoming.visited.length}</div><div class="stat-lbl">Besucht</div></div>
-        <div class="stat-box"><div class="stat-val">${incoming.customSpots.length}</div><div class="stat-lbl">Eigene Pins</div></div>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="stat-num">${incoming.favorites.length}</div><div class="stat-lbl">Favoriten</div></div>
+        <div class="stat-tile"><div class="stat-num">${incoming.visited.length}</div><div class="stat-lbl">Besucht</div></div>
+        <div class="stat-tile"><div class="stat-num">${incoming.customSpots.length}</div><div class="stat-lbl">Eigene Pins</div></div>
       </div>
       <button id="btn-confirm-merge" class="btn-primary btn-full">Jetzt zusammenführen</button>
     `;
-
     modal.classList.add('open');
-
     document.getElementById('btn-confirm-merge').addEventListener('click', () => {
       mergeIncomingState(incoming);
       history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -1279,7 +1618,7 @@
       updateBadges();
       renderMap();
       renderPanel();
-      showToast('Euer Prag-Plan wurde zusammengeführt! ✓');
+      showToast('Euer Prag-Plan wurde zusammengeführt ✓');
     });
   }
 
@@ -1288,48 +1627,44 @@
     document.getElementById('modal-sync').classList.remove('open');
   });
 
-  // Close modals when tapping backdrop
-  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
+  // Backdrop click + Escape key to close sheets/modals
+  ['detail-sheet-backdrop', 'filter-sheet-backdrop', 'modal-add-spot', 'modal-sync'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      if (e.target.id !== id) return;
+      if (id === 'detail-sheet-backdrop') closeSpotDetail();
+      else if (id === 'filter-sheet-backdrop') closeFilterSheet();
+      else e.target.classList.remove('open');
     });
   });
 
-  // -------------------- Mobile Sheet Handle Drag / Tap --------------------
-  const sheetHandle = document.getElementById('sheet-handle');
-  let touchStartY = 0;
-
-  sheetHandle.addEventListener('click', () => {
-    if (!isMobile()) return;
-    if (ui.sheetState === 'peek') setSheetState('half');
-    else if (ui.sheetState === 'half') setSheetState('full');
-    else setSheetState('peek');
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (ui.pinMode) exitPinMode();
+    closeSpotDetail();
+    closeFilterSheet();
+    document.getElementById('modal-add-spot').classList.remove('open');
+    document.getElementById('modal-sync').classList.remove('open');
   });
 
-  sheetHandle.addEventListener('touchstart', (e) => {
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
+  // Keep layout responsive on resize/orientation change
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      map.invalidateSize();
+      renderPanel();
+      renderMapBottomDeck();
+    }, 120);
+  });
 
-  sheetHandle.addEventListener('touchend', (e) => {
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dy) < 28) return;
-    if (dy < 0) {
-      setSheetState(ui.sheetState === 'peek' ? 'half' : 'full');
-    } else {
-      setSheetState(ui.sheetState === 'full' ? 'half' : 'peek');
-    }
-  }, { passive: true });
-
-  // -------------------- Offline Service Worker Registration --------------------
+  // -------------------- Service Worker --------------------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Silently ignore if SW cannot register
-      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  // -------------------- Initial Render --------------------
+  // -------------------- Boot --------------------
   updateBadges();
   renderMap();
   renderPanel();

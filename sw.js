@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'prag-guide-shell-v2';
-const TILE_CACHE = 'prag-guide-tiles-v2';
+const SHELL_CACHE = 'prag-guide-shell-v3';
+const TILE_CACHE = 'prag-guide-tiles-v3';
 
 const SHELL_ASSETS = [
   './',
@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
   './manifest.webmanifest',
   './css/styles.css',
   './data/prague-data.js',
+  './data/prague-routes.js',
   './js/app.js',
   './vendor/leaflet.css',
   './vendor/leaflet.js',
@@ -42,7 +43,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Cache map tiles opportunistically for offline strolls / metro tunnels
   if (
     url.hostname.includes('tile.openstreetmap.org') ||
     url.hostname.includes('server.arcgisonline.com')
@@ -63,20 +63,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: cache-first with network refresh
+  // Network-first for HTML/JS/CSS so updates arrive immediately on phone, falling back to cache offline
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res.ok) {
-              caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone()));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
-      })
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone()));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
   }
 });
